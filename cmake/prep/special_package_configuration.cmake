@@ -51,6 +51,9 @@ elseif(UNIX)
         file(COPY packaging/linux/flatpak/modules DESTINATION ${CMAKE_BINARY_DIR})
         file(COPY generated-sources.json DESTINATION ${CMAKE_BINARY_DIR})
         file(COPY package-lock.json DESTINATION ${CMAKE_BINARY_DIR})
+        # The manifest is generated in the build directory, so the Stadia patch
+        # path in libvirtualhid.json is resolved from there.
+        file(COPY patches/libvirtualhid-stadia-profile.patch DESTINATION ${CMAKE_BINARY_DIR}/patches)
     endif()
 endif()
 
