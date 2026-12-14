@@ -27,29 +27,38 @@ on:
         required: true
 
 jobs:
+  select-matrix:
+    name: Select Homebrew runners
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    outputs:
+      include: ${{ steps.set.outputs.include }}
+    steps:
+      # macOS Homebrew uses the same free macos-15 / macos-26 runners as the DMG job.
+      # A personal fork keeps those out of the matrix so only the DMG job requests one.
+      - name: Choose runners
+        id: set
+        env:
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          linux='[{"os_name":"ubuntu","os_version":"24.04"},{"os_name":"ubuntu","os_version":"latest","release":true}]'
+          if [[ "${OWNER}" == "LizardByte" ]]; then
+            echo 'include=[{"os_name":"macos","os_version":"15"},{"os_name":"macos","os_version":"26"},{"os_name":"ubuntu","os_version":"24.04"},{"os_name":"ubuntu","os_version":"latest","release":true}]' >> "${GITHUB_OUTPUT}"
+          else
+            echo "include=${linux}" >> "${GITHUB_OUTPUT}"
+          fi
+
   build_homebrew:
     name: ${{ matrix.os_name }}-${{ matrix.os_version }}${{ matrix.release == true && ' (Release)' || '' }}
-    # macOS Homebrew bottles need the same free macos-15 / macos-26 runners as the DMG job.
-    # A personal fork only requests the DMG runner so those jobs are not queued together.
-    if: matrix.os_name != 'macos' || github.repository_owner == 'LizardByte'
+    needs: select-matrix
     permissions:
       contents: read
     runs-on: ${{ matrix.os_name }}-${{ matrix.os_version }}
     strategy:
       fail-fast: false
       matrix:
-        include:
-          # https://docs.github.com/en/actions/using-github-hosted-runners/about-github-hosted-runners/about-github-hosted-runners#standard-github-hosted-runners-for-public-repositories
-          # while GitHub has larger macOS runners, they are not available for our repos :(
-          - os_name: "macos"
-            os_version: "15"
-          - os_name: "macos"
-            os_version: "26"
-          - os_name: "ubuntu"
-            os_version: "24.04"
-          - os_name: "ubuntu"
-            os_version: "latest"
-            release: true  # this job will only configure the formula for release, no validation
+        include: ${{ fromJson(needs.select-matrix.outputs.include) }}
     steps:
       - name: More space
         if: runner.os == 'Linux' && matrix.release != true
