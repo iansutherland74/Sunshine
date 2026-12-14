@@ -48,9 +48,10 @@ jobs:
     name: macOS-arm64
     permissions:
       contents: read
-    # Free standard GitHub-hosted arm64 image. Larger macos-*-xlarge and self-hosted
-    # labels are not available on a personal fork.
-    runs-on: macos-15
+    # Free standard GitHub-hosted arm64 image. macos-15 was cancelled with no runner
+    # on this fork, so this job uses macos-latest, the other free Apple Silicon pool.
+    # Larger macos-*-xlarge and self-hosted labels are not available on a personal fork.
+    runs-on: macos-latest
     outputs:
       notarytool_submission_id: ${{ steps.notarize_submit.outputs.submission_id }}
       should_notarize: ${{ steps.signing.outputs.notarize }}
