@@ -71,6 +71,15 @@ CPMDeclarePackage(libdisplaydevice
 # renovate: datasource=git-refs depName=LizardByte/libvirtualhid
 # ref=master
 set(LIBVIRTUALHID_COMMIT bef56cead609cb5d181c85cf20f4f521f70061f2)
+# Flatpak stages this dependency itself and applies the same patch first.
+# Skip a second apply when that source already contains the Stadia layout.
+set(LIBVIRTUALHID_PATCH_ARGS PATCHES "${PATCH_DIRECTORY}/libvirtualhid-stadia-profile.patch")
+if(DEFINED CPM_libvirtualhid_SOURCE AND EXISTS "${CPM_libvirtualhid_SOURCE}/src/include/libvirtualhid/types.hpp")
+    file(READ "${CPM_libvirtualhid_SOURCE}/src/include/libvirtualhid/types.hpp" _libvirtualhid_types)
+    if(_libvirtualhid_types MATCHES "stadia_report_layout")
+        set(LIBVIRTUALHID_PATCH_ARGS "")
+    endif()
+endif()
 CPMDeclarePackage(libvirtualhid
         NAME libvirtualhid
         GIT_REPOSITORY https://github.com/LizardByte/libvirtualhid.git
@@ -78,7 +87,7 @@ CPMDeclarePackage(libvirtualhid
         # Windows compiles a source file from this submodule.
         GIT_SUBMODULES third-party/lizardbyte-common
         GIT_SUBMODULES_RECURSE FALSE
-        PATCHES "${PATCH_DIRECTORY}/libvirtualhid-stadia-profile.patch"
+        ${LIBVIRTUALHID_PATCH_ARGS}
 )
 
 # moonlight-common-c
