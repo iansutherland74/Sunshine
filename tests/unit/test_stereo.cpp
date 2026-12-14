@@ -26,16 +26,31 @@ namespace {
   class StereoSettingsGuard {
   public:
     /**
-     * @brief Remember the current stereo settings.
+     * @brief Remember stereo settings and point apps.json at a temporary file.
+     *
+     * `apply_config` copies the packaged apps.json when that path is missing.
+     * The packaged assets directory is not present in every test build, so the
+     * copy is skipped by creating the destination first.
      */
     StereoSettingsGuard():
-        saved_ {config::video.stereo} {}
+        saved_ {config::video.stereo},
+        saved_apps_ {config::stream.file_apps},
+        apps_file_ {std::filesystem::temp_directory_path() / "sunshine_stereo_test_apps.json"} {
+      {
+        std::ofstream file {apps_file_};
+        file << "{}\n";
+      }
+      config::stream.file_apps = apps_file_.string();
+    }
 
     /**
-     * @brief Put the saved settings back.
+     * @brief Put the saved settings and apps path back.
      */
     ~StereoSettingsGuard() {
       config::video.stereo = saved_;
+      config::stream.file_apps = saved_apps_;
+      std::error_code error;
+      std::filesystem::remove(apps_file_, error);
     }
 
     StereoSettingsGuard(const StereoSettingsGuard &) = delete;
@@ -43,6 +58,8 @@ namespace {
 
   private:
     stereo::settings_t saved_;  ///< Settings captured at construction.
+    std::string saved_apps_;  ///< Applications path restored after the test.
+    std::filesystem::path apps_file_;  ///< Temporary apps.json that already exists.
   };
 
   /**
