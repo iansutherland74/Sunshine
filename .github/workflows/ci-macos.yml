@@ -48,13 +48,36 @@ jobs:
     name: macOS-arm64
     permissions:
       contents: read
-    runs-on: macos-15
+    # Free standard GitHub-hosted arm64 image. macos-15 was cancelled with no runner
+    # on this fork, so this job uses macos-latest, the other free Apple Silicon pool.
+    # Larger macos-*-xlarge and self-hosted labels are not available on a personal fork.
+    runs-on: macos-latest
     outputs:
       notarytool_submission_id: ${{ steps.notarize_submit.outputs.submission_id }}
+      should_notarize: ${{ steps.signing.outputs.notarize }}
     steps:
+      - name: Decide whether to sign
+        id: signing
+        env:
+          APPLE_CODESIGN_IDENTITY: ${{ secrets.APPLE_CODESIGN_IDENTITY }}
+          APPLE_CERT: ${{ secrets.APPLE_DEVELOPER_ID_APPLICATION_CERTIFICATE_BASE64 }}
+          APPLE_NOTARYTOOL_PASSWORD: ${{ secrets.APPLE_NOTARYTOOL_PASSWORD }}
+          PUBLISH: ${{ inputs.publish_release }}
+        run: |
+          sign=false
+          notarize=false
+          if [[ "${PUBLISH}" == "true" && -n "${APPLE_CODESIGN_IDENTITY}" && -n "${APPLE_CERT}" ]]; then
+            sign=true
+          fi
+          if [[ "${sign}" == "true" && -n "${APPLE_NOTARYTOOL_PASSWORD}" ]]; then
+            notarize=true
+          fi
+          echo "sign=${sign}" >> "${GITHUB_OUTPUT}"
+          echo "notarize=${notarize}" >> "${GITHUB_OUTPUT}"
+
       - name: Install Apple certificate
         uses: apple-actions/import-codesign-certs@288b8ec97b82c66b6f2a6baaf7acc8dfbcbe331c  # v7.2.0
-        if: inputs.publish_release == 'true'
+        if: steps.signing.outputs.sign == 'true'
         with:
           p12-file-base64: ${{ secrets.APPLE_DEVELOPER_ID_APPLICATION_CERTIFICATE_BASE64 }}
           p12-password: ${{ secrets.APPLE_DEVELOPER_ID_APPLICATION_CERTIFICATE_P12_PASSWORD }}
@@ -133,7 +156,7 @@ jobs:
       - name: Package DMG
         env:
           APPLE_CODESIGN_IDENTITY: ${{ secrets.APPLE_CODESIGN_IDENTITY }}
-          SHOULD_SIGN: ${{ inputs.publish_release }}
+          SHOULD_SIGN: ${{ steps.signing.outputs.sign }}
         run: |
           # build DMG and sign everything (see cmake/packaging/macos.cmake)
           # cpack can rarely fail with "hdiutil: create failed - Resource busy"
@@ -151,7 +174,7 @@ jobs:
 
       - name: Submit for notarization
         id: notarize_submit
-        if: inputs.publish_release == 'true'
+        if: steps.signing.outputs.notarize == 'true'
         env:
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
@@ -235,7 +258,7 @@ jobs:
   notarize_dmg:
     name: Notarize macOS-arm64
     needs: build_dmg
-    if: inputs.publish_release == 'true'
+    if: needs.build_dmg.outputs.should_notarize == 'true'
     permissions:
       contents: read
     runs-on: macos-15

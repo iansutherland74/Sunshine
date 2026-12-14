@@ -17,6 +17,7 @@
 // local includes
 #include "input.h"
 #include "platform/common.h"
+#include "stereo.h"
 #include "thread_safe.h"
 #include "video_colorspace.h"
 
@@ -223,6 +224,10 @@ namespace video {
     // Offset of input image to output frame in pixels
     int offsetW;  ///< Offset w.
     int offsetH;  ///< Offset h.
+
+    bool stereo_input_ready {false};  ///< Software scaler is sized for a composed stereo frame.
+    std::vector<std::uint8_t> stereo_bgra;  ///< BGRX side-by-side frame handed to the scaler.
+    stereo::depth_filter_t stereo_depth;  ///< Smoother for luminance depth when no model map is attached.
   };
 
   /**

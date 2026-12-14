@@ -763,6 +763,7 @@ namespace proc {
         auto auto_detach = app_node.get_optional<bool>("auto-detach"s);
         auto wait_all = app_node.get_optional<bool>("wait-all"s);
         auto exit_timeout = app_node.get_optional<int>("exit-timeout"s);
+        auto stereo_node = app_node.get_child_optional("stereo"s);
 
         std::vector<proc::cmd_t> prep_cmds;
         if (!exclude_global_prep.value_or(false)) {
@@ -832,6 +833,38 @@ namespace proc {
         ctx.auto_detach = auto_detach.value_or(true);
         ctx.wait_all = wait_all.value_or(true);
         ctx.exit_timeout = std::chrono::seconds {exit_timeout.value_or(5)};
+
+        if (stereo_node) {
+          ctx.stereo.present = true;
+          if (const auto mode = stereo_node->get_optional<std::string>("mode"s)) {
+            ctx.stereo.mode = stereo::mode_from_view(*mode);
+          }
+          if (const auto layout = stereo_node->get_optional<std::string>("layout"s)) {
+            ctx.stereo.layout = stereo::layout_from_view(*layout);
+          }
+          if (const auto depth = stereo_node->get_optional<int>("depth"s)) {
+            ctx.stereo.depth = std::clamp(*depth, 0, 100);
+          }
+          if (const auto convergence = stereo_node->get_optional<int>("convergence"s)) {
+            ctx.stereo.convergence = std::clamp(*convergence, -100, 100);
+          }
+          const auto swap_eyes = stereo_node->get_optional<bool>("swap-eyes"s);
+          const auto swap_eyes_alt = stereo_node->get_optional<bool>("swap_eyes"s);
+          if (swap_eyes || swap_eyes_alt) {
+            ctx.stereo.swap_eyes = swap_eyes.value_or(swap_eyes_alt.value_or(false));
+          }
+          if (const auto invert_depth = stereo_node->get_optional<bool>("invert-depth"s)) {
+            ctx.stereo.invert_depth = *invert_depth;
+          }
+          if (const auto depth_model = stereo_node->get_optional<std::string>("depth-model"s)) {
+            stereo::settings_t parsed = config::video.stereo;
+            stereo::depth_model_from_view(*depth_model, parsed);
+            ctx.stereo.depth_model = parsed.depth_model;
+            if (!parsed.depth_model_path.empty()) {
+              ctx.stereo.depth_model_path = parsed.depth_model_path;
+            }
+          }
+        }
 
         auto possible_ids = calculate_app_id(name, ctx.image_path, i++);
         if (ids.count(std::get<0>(possible_ids)) == 0) {

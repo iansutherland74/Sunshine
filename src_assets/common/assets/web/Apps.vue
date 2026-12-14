@@ -72,6 +72,7 @@
                 <span v-if="app['prep-cmd'] && app['prep-cmd'].length" class="badge app-flag-badge">{{ $t('apps.badge_app_prep') }}</span>
                 <span v-if="app['exclude-global-prep-cmd']" class="badge app-flag-badge">{{ $t('apps.badge_no_global_prep') }}</span>
                 <span v-if="app['auto-detach']" class="badge app-flag-badge">{{ $t('apps.badge_auto_detach') }}</span>
+                <span v-if="app.stereo && app.stereo.mode && app.stereo.mode !== 'disabled' && app.stereo.mode !== 'off'" class="badge app-flag-badge">{{ $t('apps.badge_stereo') }}</span>
               </div>
             </div>
           </div>
@@ -301,6 +302,46 @@
               <input type="number" class="form-control monospace" id="exitTimeout" aria-describedby="exitTimeoutHelp"
                      v-model="editForm['exit-timeout']" min="0" placeholder="5" />
               <div id="exitTimeoutHelp" class="form-text">{{ $t('apps.exit_timeout_desc') }}</div>
+            </div>
+            <div class="mb-3" v-if="editForm.stereo">
+              <label for="appStereoMode" class="form-label">{{ $t('apps.stereo_mode') }}</label>
+              <select id="appStereoMode" class="form-select" v-model="editForm.stereo.mode">
+                <option value="">{{ $t('apps.stereo_mode_inherit') }}</option>
+                <option value="disabled">{{ $t('config.stereo_mode_disabled') }}</option>
+                <option value="convert">{{ $t('config.stereo_mode_convert') }}</option>
+                <option value="passthrough">{{ $t('config.stereo_mode_passthrough') }}</option>
+              </select>
+              <div class="form-text">{{ $t('apps.stereo_mode_desc') }}</div>
+            </div>
+            <div class="mb-3" v-if="editForm.stereo && editForm.stereo.mode">
+              <label for="appStereoLayout" class="form-label">{{ $t('config.stereo_layout') }}</label>
+              <select id="appStereoLayout" class="form-select" v-model="editForm.stereo.layout">
+                <option value="">{{ $t('apps.stereo_mode_inherit') }}</option>
+                <option value="auto">{{ $t('config.stereo_layout_auto') }}</option>
+                <option value="full_sbs">{{ $t('config.stereo_layout_full_sbs') }}</option>
+                <option value="half_sbs">{{ $t('config.stereo_layout_half_sbs') }}</option>
+                <option value="full_tb">{{ $t('config.stereo_layout_full_tb') }}</option>
+                <option value="half_tb">{{ $t('config.stereo_layout_half_tb') }}</option>
+              </select>
+            </div>
+            <div class="mb-3" v-if="editForm.stereo && editForm.stereo.mode">
+              <label for="appStereoDepth" class="form-label">{{ $t('config.stereo_depth') }}</label>
+              <input type="number" class="form-control" id="appStereoDepth" min="0" max="100" v-model="editForm.stereo.depth" />
+            </div>
+            <div class="mb-3" v-if="editForm.stereo && editForm.stereo.mode">
+              <label for="appStereoConvergence" class="form-label">{{ $t('config.stereo_convergence') }}</label>
+              <input type="number" class="form-control" id="appStereoConvergence" min="-100" max="100" v-model="editForm.stereo.convergence" />
+            </div>
+            <Checkbox v-if="editForm.stereo && editForm.stereo.mode"
+                      class="mb-3"
+                      id="appStereoSwapEyes"
+                      locale-prefix="config"
+                      v-model="editForm.stereo['swap-eyes']"
+                      default="false"
+            ></Checkbox>
+            <div class="mb-3" v-if="editForm.stereo && editForm.stereo.mode">
+              <label for="appStereoModel" class="form-label">{{ $t('config.stereo_depth_model') }}</label>
+              <input type="text" class="form-control" id="appStereoModel" placeholder="depth-anything-v2" v-model="editForm.stereo['depth-model']" />
             </div>
             <div class="mb-3">
               <label for="appImagePath" class="form-label">{{ $t('apps.image') }}</label>
@@ -805,7 +846,8 @@
           "prep-cmd": [],
           detached: [],
           "working-dir": "",
-          "image-path": ""
+          "image-path": "",
+          stereo: { mode: "", layout: "", depth: "", convergence: "", "swap-eyes": false, "depth-model": "" }
         };
         this.editFormError = "";
         this.openEditModal();
@@ -830,6 +872,7 @@
           "working-dir": "",
           "image-path": ""
         };
+        this.editForm.stereo ??= { mode: "", layout: "", depth: "", convergence: "", "swap-eyes": false, "depth-model": "" };
         for (const [key, value] of Object.entries(defaults)) {
           this.editForm[key] ??= value;
         }
@@ -1040,12 +1083,35 @@
           return;
         }
 
+        const payload = structuredClone(toRaw(this.editForm));
+        if (!payload.stereo || !payload.stereo.mode) {
+          delete payload.stereo;
+        } else {
+          const stereo = { mode: payload.stereo.mode };
+          if (payload.stereo.layout) {
+            stereo.layout = payload.stereo.layout;
+          }
+          if (payload.stereo.depth !== "" && payload.stereo.depth != null) {
+            stereo.depth = Number(payload.stereo.depth);
+          }
+          if (payload.stereo.convergence !== "" && payload.stereo.convergence != null) {
+            stereo.convergence = Number(payload.stereo.convergence);
+          }
+          if (payload.stereo["swap-eyes"]) {
+            stereo["swap-eyes"] = true;
+          }
+          if (payload.stereo["depth-model"]) {
+            stereo["depth-model"] = payload.stereo["depth-model"];
+          }
+          payload.stereo = stereo;
+        }
+
         apiFetch("./api/apps", {
           method: "POST",
           headers: {
             'Content-Type': 'application/json'
           },
-          body: JSON.stringify(this.editForm),
+          body: JSON.stringify(payload),
         }).then((r) => {
           if (r.status === 200) document.location.reload();
         });

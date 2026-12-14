@@ -17,6 +17,7 @@
 
 // local includes
 #include "src/config.h"
+#include "src/gamepad_keyboard.h"
 #include "src/platform/virtualhid_input.h"
 
 namespace platf {
@@ -62,8 +63,20 @@ namespace platf {
       return gamepads;
     }
 
+    auto &context = virtualhid::get_input_context(*input);
     const auto licensed = lvh::get_license_status().license.licensed();
-    gamepads = virtualhid::supported_gamepads(virtualhid::get_input_context(*input).runtime.get(), false, licensed, true);
+    const auto driver = config::input.gamepad_driver.empty() ? config::GAMEPAD_DRIVER_VIRTUALHID : std::string_view {config::input.gamepad_driver};
+    const bool ready = context.runtime && virtualhid::should_use_gamepad_runtime(context.runtime->capabilities(), driver, licensed);
+    if (gamepad_keyboard::uses_keyboard_mouse(ready)) {
+      gamepads = virtualhid::static_supported_gamepads();
+      for (auto &gamepad : gamepads) {
+        gamepad.is_enabled = true;
+        gamepad.reason_disabled.clear();
+      }
+      return gamepads;
+    }
+
+    gamepads = virtualhid::supported_gamepads(context.runtime.get(), false, licensed, true);
     return gamepads;
   }
 

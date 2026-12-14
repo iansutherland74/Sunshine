@@ -19,6 +19,18 @@ and applications to Sunshine.
 | Application Name | @code{}Desktop@endcode     |
 | Image            | @code{}desktop.png@endcode |
 
+### 3D Desktop
+
+Use this when the global 3D mode stays off and only this application should build a stereo frame.
+Moonlight should request 3840x1080 for full side-by-side. See [Stereoscopic 3D](stereo_3d.md).
+
+| Field            | Value                                      |
+|------------------|--------------------------------------------|
+| Application Name | @code{}3D Desktop@endcode                  |
+| Image            | @code{}desktop.png@endcode                 |
+| 3D mode          | @code{}convert@endcode                     |
+| Depth model      | @code{}depth-anything-v2@endcode           |
+
 ### Steam Big Picture
 
 > [!NOTE]

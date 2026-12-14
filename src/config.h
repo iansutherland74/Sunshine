@@ -15,6 +15,7 @@
 
 // local includes
 #include "nvenc/nvenc_config.h"
+#include "stereo.h"
 #include "string_hash.h"
 
 namespace config {
@@ -43,6 +44,7 @@ namespace config {
   inline constexpr std::string_view GAMEPAD_DRIVER_VIRTUALHID = "virtualhid";  ///< Use Virtual HID Broker for gamepads on Windows or macOS.
   inline constexpr std::string_view GAMEPAD_DRIVER_VIGEMBUS = "vigembus";  ///< Allow only ViGEmBus for Windows gamepads.
   inline constexpr std::string_view GAMEPAD_DRIVER_NONE = "none";  ///< Disable virtual gamepads on Windows and macOS.
+  inline constexpr std::string_view GAMEPAD_DRIVER_KEYBOARD_MOUSE = "keyboard_mouse";  ///< Translate gamepads into keyboard and mouse events.
 
   // track modified config options
   inline config_map_t modified_config_settings;  ///< Configuration keys changed during the current parse or UI update.
@@ -234,6 +236,13 @@ namespace config {
 
     int max_bitrate;  ///< Maximum bitrate ceiling in kbps for bitrate requested from the client.
     double minimum_fps_target;  ///< Lowest framerate that will be used when streaming. Range 0-1000, 0 = half of client's requested framerate.
+
+    /**
+     * @brief Stereoscopic packing applied between capture and encode.
+     *
+     * Disabled by default, which leaves capture and encode sizes unchanged.
+     */
+    stereo::settings_t stereo;
   };
 
   /**
@@ -324,6 +333,15 @@ namespace config {
 
     bool high_resolution_scrolling;  ///< Enable high-resolution mouse-wheel events.
     bool native_pen_touch;  ///< Enable native pen and touch injection.
+
+    int gamepad_keyboard_deadzone;  ///< Stick counts ignored around center by the keyboard and mouse fallback.
+    int gamepad_keyboard_sensitivity;  ///< Pointer pixels per packet at full deflection for the keyboard and mouse fallback.
+    int gamepad_keyboard_pulse_hz;  ///< Pulse rate for proportional keyboard and mouse fallback controls.
+    int gamepad_keyboard_scroll_speed;  ///< Scroll pixels per second at full trigger pressure.
+    std::string gamepad_keyboard_stick_mode;  ///< `digital` or `pulse` left-stick response.
+    int gamepad_keyboard_trigger_threshold;  ///< Trigger counts ignored below this value.
+    std::string gamepad_keyboard_map;  ///< Optional `key=value` overrides for the keyboard and mouse fallback.
+    std::string stadia_assistant_button;  ///< Moonlight button that also sets the Stadia Assistant bit, or `none`.
   };
 
   namespace flag {

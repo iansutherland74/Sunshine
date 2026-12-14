@@ -19,6 +19,7 @@
 // local includes
 #include "config.h"
 #include "platform/common.h"
+#include "stereo.h"
 #include "rtsp.h"
 #include "src/compat/boost_process.h"
 #include "utility.h"
@@ -79,6 +80,7 @@ namespace proc {
     bool auto_detach;  ///< Whether the process should detach automatically.
     bool wait_all;  ///< Whether Sunshine waits for all child processes.
     std::chrono::seconds exit_timeout;  ///< Exit timeout.
+    stereo::app_override_t stereo;  ///< Optional stereoscopic settings for this application.
   };
 
   /**
@@ -144,6 +146,18 @@ namespace proc {
      * @return Name of the most recently launched application.
      */
     std::string get_last_run_app_name();
+
+    /**
+     * @brief Return the application that was launched for the current stream.
+     *
+     * @return The running application, or null when nothing has been launched.
+     */
+    const ctx_t *current_app() const {
+      if (_app_id <= 0) {
+        return nullptr;
+      }
+      return &_app;
+    }
     /**
      * @brief Terminate the launched application process.
      */

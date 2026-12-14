@@ -17,7 +17,15 @@
     "options": {
       "controller": "enabled",
       "gamepad_driver": "",
+      "gamepad_keyboard_deadzone": 6553,
+      "gamepad_keyboard_sensitivity": 16,
+      "gamepad_keyboard_pulse_hz": 25,
+      "gamepad_keyboard_scroll_speed": 480,
+      "gamepad_keyboard_stick_mode": "digital",
+      "gamepad_keyboard_trigger_threshold": 30,
+      "gamepad_keyboard_map": "",
       "gamepad": "auto",
+      "stadia_assistant_button": "none",
       "ds4_back_as_touchpad_click": "enabled",
       "motion_as_ds4": "enabled",
       "touchpad_as_ds4": "enabled",
@@ -61,7 +69,14 @@
       },
       "max_bitrate": 0,
       "max_stream_resolution": "",
-      "minimum_fps_target": 0
+      "minimum_fps_target": 0,
+      "stereo_mode": "disabled",
+      "stereo_layout": "auto",
+      "stereo_depth": 55,
+      "stereo_convergence": 0,
+      "stereo_swap_eyes": "disabled",
+      "stereo_invert_depth": "disabled",
+      "stereo_depth_model": "depth-anything-v2"
     }
   },
   {

@@ -336,7 +336,7 @@ consent prompt for directory ACLs, so the Web UI shows setup steps for correctin
             HID Broker license on Windows, it automatically sets this option to `all` when it is missing.
             @warning{ViGEmBus has limited gamepad features, supports only Xbox 360 and DualShock 4 emulation, and has
             reached end of life. Selecting `vigembus` also suppresses Virtual HID Broker startup notifications.}
-            @note{`all` and `vigembus` apply only to Windows. On macOS, an unset value uses Virtual HID Broker.}
+            @note{`all` and `vigembus` apply only to Windows. On macOS, an unset or `virtualhid` value uses Virtual HID Broker when it has a valid license, and keyboard and mouse when the broker or license is unavailable.}
         </td>
     </tr>
     <tr>
@@ -352,21 +352,203 @@ consent prompt for directory ACLs, so the Web UI shows setup steps for correctin
             @endcode</td>
     </tr>
     <tr>
-        <td rowspan="4">Choices</td>
+        <td rowspan="5">Choices</td>
         <td>all</td>
         <td>Windows only: prefer Virtual HID Broker when it is available and licensed, with ViGEmBus as a limited fallback.</td>
     </tr>
     <tr>
         <td>virtualhid</td>
-        <td>Use Virtual HID Broker for gamepads. An active paid license is required; Windows ViGEmBus fallback is disabled.</td>
+        <td>Use Virtual HID Broker for gamepads. An active paid license is required; Windows ViGEmBus fallback is disabled. On macOS, keyboard and mouse is used when the broker or license is unavailable.</td>
     </tr>
     <tr>
         <td>vigembus</td>
         <td>Windows only: use ViGEmBus for gamepads and hide Virtual HID Broker status and licensing details.</td>
     </tr>
     <tr>
+        <td>keyboard_mouse</td>
+        <td>macOS: turn each Moonlight gamepad into keyboard, mouse, and scroll events. This does not create a virtual gamepad and does not require Virtual HID Broker.</td>
+    </tr>
+    <tr>
         <td>none</td>
-        <td>Disable virtual gamepads on Windows and macOS without changing keyboard or mouse input. Suppress broker and driver choice notices.</td>
+        <td>Disable virtual gamepads on Windows and macOS without changing keyboard or mouse input. Suppress broker and driver choice notices. On macOS this also disables the keyboard and mouse fallback.</td>
+    </tr>
+</table>
+
+### gamepad_keyboard_deadzone
+
+<table>
+    <tr>
+        <td>Description</td>
+        <td colspan="2">
+            Stick counts inside this distance from center are ignored by the macOS keyboard and mouse fallback.
+            Left-stick WASD and right-stick mouse look both use it.
+        </td>
+    </tr>
+    <tr>
+        <td>Default</td>
+        <td colspan="2">@code{}
+            6553
+            @endcode</td>
+    </tr>
+    <tr>
+        <td>Range</td>
+        <td colspan="2">0-32767</td>
+    </tr>
+</table>
+
+### gamepad_keyboard_sensitivity
+
+<table>
+    <tr>
+        <td>Description</td>
+        <td colspan="2">
+            Pointer pixels moved by one controller packet at full right-stick deflection.
+            A trigger whose mode is <code>mouse</code> uses the same scale at full pressure.
+            Positive stick Y moves the pointer up.
+        </td>
+    </tr>
+    <tr>
+        <td>Default</td>
+        <td colspan="2">@code{}
+            16
+            @endcode</td>
+    </tr>
+    <tr>
+        <td>Range</td>
+        <td colspan="2">1-500</td>
+    </tr>
+</table>
+
+### gamepad_keyboard_pulse_hz
+
+<table>
+    <tr>
+        <td>Description</td>
+        <td colspan="2">
+            Repeat rate for proportional pulses, in hertz. A trigger or stick axis in pulse mode
+            holds its mapped control for <code>pressure / pulse_hz</code> seconds of each cycle and releases it for the rest.
+            Pressure is 0 below the deadzone or trigger threshold and 1 at full deflection or a full pull.
+            Full pressure holds the control down instead of pulsing. 20 to 30 is a useful range for throttle and walking.
+        </td>
+    </tr>
+    <tr>
+        <td>Default</td>
+        <td colspan="2">@code{}
+            25
+            @endcode</td>
+    </tr>
+    <tr>
+        <td>Range</td>
+        <td colspan="2">1-60</td>
+    </tr>
+</table>
+
+### gamepad_keyboard_scroll_speed
+
+<table>
+    <tr>
+        <td>Description</td>
+        <td colspan="2">
+            Scroll pixels per second at a full trigger pull when that trigger's mode is <code>scroll</code>.
+            Slower pressure scrolls more slowly. A gap between packets longer than a tenth of a second is clamped, so a stall does not fling the wheel.
+        </td>
+    </tr>
+    <tr>
+        <td>Default</td>
+        <td colspan="2">@code{}
+            480
+            @endcode</td>
+    </tr>
+    <tr>
+        <td>Range</td>
+        <td colspan="2">1-5000</td>
+    </tr>
+</table>
+
+### gamepad_keyboard_stick_mode
+
+<table>
+    <tr>
+        <td>Description</td>
+        <td colspan="2">
+            How the left stick drives WASD. <code>digital</code> holds the key while the stick is outside the deadzone.
+            <code>pulse</code> uses the same duty cycle as a trigger pulse, so a light push taps the key and a full push holds it.
+            <code>ls_mode</code> in <code>gamepad_keyboard_map</code> overrides this.
+        </td>
+    </tr>
+    <tr>
+        <td>Default</td>
+        <td colspan="2">@code{}
+            digital
+            @endcode</td>
+    </tr>
+    <tr>
+        <td rowspan="2">Choices</td>
+        <td>digital</td>
+        <td>Hold WASD outside the deadzone.</td>
+    </tr>
+    <tr>
+        <td>pulse</td>
+        <td>Pulse WASD in proportion to deflection.</td>
+    </tr>
+</table>
+
+### gamepad_keyboard_trigger_threshold
+
+<table>
+    <tr>
+        <td>Description</td>
+        <td colspan="2">
+            Trigger counts below this value do nothing. Digital mode presses its binding once the value reaches the threshold.
+            Pulse, scroll, and mouse-axis modes treat the threshold as zero pressure and a value of 255 as full pressure.
+        </td>
+    </tr>
+    <tr>
+        <td>Default</td>
+        <td colspan="2">@code{}
+            30
+            @endcode</td>
+    </tr>
+    <tr>
+        <td>Range</td>
+        <td colspan="2">0-255</td>
+    </tr>
+</table>
+
+### gamepad_keyboard_map
+
+<table>
+    <tr>
+        <td>Description</td>
+        <td colspan="2">
+            Optional comma-separated <code>key=value</code> overrides. An empty value keeps the defaults below.
+            Several controllers are merged: a key stays down while any controller holds it, and pointer and scroll motion from every controller is added.
+            <br>
+            Default controls: left stick WASD, right stick mouse, right trigger left click, left trigger right click,
+            A Space, B Left Ctrl, X R, Y E, left bumper Q, right bumper F, D-pad arrows, Start Escape, Back Tab,
+            left stick click Left Shift, right stick click V.
+            <br>
+            Trigger modes, set with <code>lt_mode</code> and <code>rt_mode</code>:
+            <code>digital</code> holds the mapped button,
+            <code>pulse</code> pulses that button at <code>gamepad_keyboard_pulse_hz</code>,
+            <code>scroll</code> scrolls in the direction named by <code>lt_scroll</code> or <code>rt_scroll</code> (<code>up</code>, <code>down</code>, <code>left</code>, <code>right</code>),
+            and <code>mouse</code> moves the pointer on <code>lt_axis</code> or <code>rt_axis</code> (<code>x</code>, <code>-x</code>, <code>y</code>, <code>-y</code>).
+            The default trigger mode is digital. Default scroll is left trigger down and right trigger up.
+            Default mouse axes are left trigger <code>-x</code> and right trigger <code>x</code>.
+            Key names include <code>a</code> through the letters used above, <code>space</code>, <code>lctrl</code>, <code>lshift</code>, <code>esc</code>, <code>tab</code>, the arrows, and <code>mouse_left</code>, <code>mouse_right</code>, <code>mouse_middle</code>.
+        </td>
+    </tr>
+    <tr>
+        <td>Default</td>
+        <td colspan="2">@code{}
+            empty
+            @endcode</td>
+    </tr>
+    <tr>
+        <td>Example</td>
+        <td colspan="2">@code{}
+            gamepad_keyboard_map = lt_mode=pulse, lt=w, rt_mode=scroll, rt_scroll=up, ls_mode=pulse
+            @endcode</td>
     </tr>
 </table>
 
@@ -382,6 +564,7 @@ consent prompt for directory ACLs, so the Web UI shows setup steps for correctin
             reported controller family. For an unknown family, Sunshine can select a PlayStation-style
             controller from motion or touchpad support. The default is an Xbox-style controller.
             @note{When gamepad_driver is `vigembus` on Windows, only auto, x360, and ds4 are available.}
+            @note{`stadia` is opt-in. Automatic selection does not choose it.}
         </td>
     </tr>
     <tr>
@@ -397,7 +580,7 @@ consent prompt for directory ACLs, so the Web UI shows setup steps for correctin
             @endcode</td>
     </tr>
     <tr>
-        <td rowspan="7">Choices</td>
+        <td rowspan="8">Choices</td>
         <td>generic</td>
         <td>Generic HID gamepad</td>
     </tr>
@@ -424,6 +607,80 @@ consent prompt for directory ACLs, so the Web UI shows setup steps for correctin
     <tr>
         <td>xseries</td>
         <td>Xbox Series controller</td>
+    </tr>
+    <tr>
+        <td>stadia</td>
+        <td>Google Stadia controller. The broker still receives a generic kind. Report bytes follow the public Stadia layout, including Capture from Moonlight's miscellaneous button and the Stadia button from Home.</td>
+    </tr>
+</table>
+
+### stadia_assistant_button
+
+<table>
+    <tr>
+        <td>Description</td>
+        <td colspan="2">
+            Moonlight does not send the Stadia Assistant button. When <code>gamepad</code> is <code>stadia</code>,
+            the named button also sets the Assistant bit and still performs its normal action.
+            <code>none</code> leaves Assistant unmapped.
+        </td>
+    </tr>
+    <tr>
+        <td>Default</td>
+        <td colspan="2">@code{}
+            none
+            @endcode</td>
+    </tr>
+    <tr>
+        <td>Example</td>
+        <td colspan="2">@code{}
+            stadia_assistant_button = none
+            @endcode</td>
+    </tr>
+    <tr>
+        <td rowspan="11">Choices</td>
+        <td>none</td>
+        <td>Do not set Assistant.</td>
+    </tr>
+    <tr>
+        <td>a</td>
+        <td>Also set Assistant when A is pressed.</td>
+    </tr>
+    <tr>
+        <td>b</td>
+        <td>Also set Assistant when B is pressed.</td>
+    </tr>
+    <tr>
+        <td>x</td>
+        <td>Also set Assistant when X is pressed.</td>
+    </tr>
+    <tr>
+        <td>y</td>
+        <td>Also set Assistant when Y is pressed.</td>
+    </tr>
+    <tr>
+        <td>lb</td>
+        <td>Also set Assistant when the left bumper is pressed.</td>
+    </tr>
+    <tr>
+        <td>rb</td>
+        <td>Also set Assistant when the right bumper is pressed.</td>
+    </tr>
+    <tr>
+        <td>back</td>
+        <td>Also set Assistant when Back is pressed.</td>
+    </tr>
+    <tr>
+        <td>start</td>
+        <td>Also set Assistant when Start is pressed.</td>
+    </tr>
+    <tr>
+        <td>ls</td>
+        <td>Also set Assistant when the left stick is clicked.</td>
+    </tr>
+    <tr>
+        <td>rs</td>
+        <td>Also set Assistant when the right stick is clicked.</td>
     </tr>
 </table>
 
@@ -1574,6 +1831,235 @@ consent prompt for directory ACLs, so the Web UI shows setup steps for correctin
         <td>Specify your own value. The real minimum may differ from this value.</td>
     </tr>
 </table>
+
+### Stereoscopic 3D
+
+See [Stereoscopic 3D](stereo_3d.md) for Moonlight custom resolutions, NXTWEAR S 3D mode,
+and where to put a Depth Anything Core ML package. The options below are all
+optional. When `stereo_mode` is disabled or omitted, capture and encode are unchanged.
+
+### stereo_mode
+
+<table>
+    <tr>
+        <td>Description</td>
+        <td colspan="2">
+            Off leaves the stream unchanged. <code>convert</code> builds a left and right eye
+            from the captured desktop. <code>passthrough</code> treats the capture as an existing
+            side-by-side or top-bottom pair and scales it into the client frame.
+        </td>
+    </tr>
+    <tr>
+        <td>Default</td>
+        <td colspan="2">@code{}
+            disabled
+            @endcode</td>
+    </tr>
+    <tr>
+        <td>Example</td>
+        <td colspan="2">@code{}
+            stereo_mode = convert
+            @endcode</td>
+    </tr>
+    <tr>
+        <td rowspan="3">Choices</td>
+        <td>disabled</td>
+        <td>No stereo processing</td>
+    </tr>
+    <tr>
+        <td>convert</td>
+        <td>2D to 3D</td>
+    </tr>
+    <tr>
+        <td>passthrough</td>
+        <td>Source is already a stereo pair</td>
+    </tr>
+</table>
+
+### stereo_layout
+
+<table>
+    <tr>
+        <td>Description</td>
+        <td colspan="2">
+            Preferred packing. The client frame wins when they disagree: 3840x1080 is full
+            side-by-side, 1920x1080 is half side-by-side, and 1920x2160 is full top-and-bottom.
+        </td>
+    </tr>
+    <tr>
+        <td>Default</td>
+        <td colspan="2">@code{}
+            auto
+            @endcode</td>
+    </tr>
+    <tr>
+        <td>Example</td>
+        <td colspan="2">@code{}
+            stereo_layout = full_sbs
+            @endcode</td>
+    </tr>
+    <tr>
+        <td rowspan="5">Choices</td>
+        <td>auto</td>
+        <td>Follow the client frame</td>
+    </tr>
+    <tr>
+        <td>full_sbs</td>
+        <td>Full side-by-side when the client frame is wide enough</td>
+    </tr>
+    <tr>
+        <td>half_sbs</td>
+        <td>Half side-by-side inside a 16:9 frame</td>
+    </tr>
+    <tr>
+        <td>full_tb</td>
+        <td>Full top-and-bottom when the client frame is tall enough</td>
+    </tr>
+    <tr>
+        <td>half_tb</td>
+        <td>Half top-and-bottom inside a 16:9 frame</td>
+    </tr>
+</table>
+
+### stereo_depth
+
+<table>
+    <tr>
+        <td>Description</td>
+        <td colspan="2">
+            Disparity strength from 0 to 100. 0 duplicates the picture. 55 is the
+            comfortable default. 100 is a 6 percent shift.
+        </td>
+    </tr>
+    <tr>
+        <td>Default</td>
+        <td colspan="2">@code{}
+            55
+            @endcode</td>
+    </tr>
+    <tr>
+        <td>Example</td>
+        <td colspan="2">@code{}
+            stereo_depth = 55
+            @endcode</td>
+    </tr>
+</table>
+
+### stereo_convergence
+
+<table>
+    <tr>
+        <td>Description</td>
+        <td colspan="2">
+            Pop-out from -100 to 100. 0 puts mid-depth on the screen. Positive values
+            pull the scene forward.
+        </td>
+    </tr>
+    <tr>
+        <td>Default</td>
+        <td colspan="2">@code{}
+            0
+            @endcode</td>
+    </tr>
+    <tr>
+        <td>Example</td>
+        <td colspan="2">@code{}
+            stereo_convergence = 0
+            @endcode</td>
+    </tr>
+</table>
+
+### stereo_swap_eyes
+
+<table>
+    <tr>
+        <td>Description</td>
+        <td colspan="2">
+            Exchange the left and right eyes.
+        </td>
+    </tr>
+    <tr>
+        <td>Default</td>
+        <td colspan="2">@code{}
+            disabled
+            @endcode</td>
+    </tr>
+    <tr>
+        <td>Example</td>
+        <td colspan="2">@code{}
+            stereo_swap_eyes = disabled
+            @endcode</td>
+    </tr>
+</table>
+
+### stereo_invert_depth
+
+<table>
+    <tr>
+        <td>Description</td>
+        <td colspan="2">
+            Enable only when a depth model uses larger values for nearer surfaces.
+            Depth Anything V2 and V3 use larger values for farther surfaces, so leave
+            this disabled for those packages.
+        </td>
+    </tr>
+    <tr>
+        <td>Default</td>
+        <td colspan="2">@code{}
+            disabled
+            @endcode</td>
+    </tr>
+    <tr>
+        <td>Example</td>
+        <td colspan="2">@code{}
+            stereo_invert_depth = disabled
+            @endcode</td>
+    </tr>
+</table>
+
+### stereo_depth_model
+
+<table>
+    <tr>
+        <td>Description</td>
+        <td colspan="2">
+            <code>luma</code> is the built-in depth. <code>depth-anything-v2</code> and
+            <code>depth-anything-3</code> select a Core ML package on macOS when one is
+            installed. Any other value is a path to an <code>.mlpackage</code> or
+            <code>.mlmodelc</code> with an image input and a depth output.
+            <code>SUNSHINE_DEPTH_MODEL</code> overrides this.
+        </td>
+    </tr>
+    <tr>
+        <td>Default</td>
+        <td colspan="2">@code{}
+            depth-anything-v2
+            @endcode</td>
+    </tr>
+    <tr>
+        <td>Example</td>
+        <td colspan="2">@code{}
+            stereo_depth_model = depth-anything-v2
+            @endcode</td>
+    </tr>
+</table>
+
+An application in <code>apps.json</code> may override these keys with a <code>stereo</code>
+object. Omitted fields keep the global value.
+
+@code{json}
+{
+  "name": "3D Desktop",
+  "stereo": {
+    "mode": "convert",
+    "layout": "auto",
+    "depth": 55,
+    "convergence": 0,
+    "swap-eyes": false,
+    "depth-model": "depth-anything-v2"
+  }
+}
+@endcode
 
 ## Network
 

@@ -108,5 +108,62 @@ const config = ref(props.config)
         :config="config"
     />
 
+    <h2 class="mt-4">{{ $t('config.stereo_heading') }}</h2>
+    <p class="form-text mb-3">{{ $t('config.stereo_heading_desc') }}</p>
+
+    <div class="mb-3">
+      <label for="stereo_mode" class="form-label">{{ $t('config.stereo_mode') }}</label>
+      <select id="stereo_mode" class="form-select" v-model="config.stereo_mode">
+        <option value="disabled">{{ $t('config.stereo_mode_disabled') }}</option>
+        <option value="convert">{{ $t('config.stereo_mode_convert') }}</option>
+        <option value="passthrough">{{ $t('config.stereo_mode_passthrough') }}</option>
+      </select>
+      <div class="form-text">{{ $t('config.stereo_mode_desc') }}</div>
+    </div>
+
+    <div class="mb-3">
+      <label for="stereo_layout" class="form-label">{{ $t('config.stereo_layout') }}</label>
+      <select id="stereo_layout" class="form-select" v-model="config.stereo_layout">
+        <option value="auto">{{ $t('config.stereo_layout_auto') }}</option>
+        <option value="full_sbs">{{ $t('config.stereo_layout_full_sbs') }}</option>
+        <option value="half_sbs">{{ $t('config.stereo_layout_half_sbs') }}</option>
+        <option value="full_tb">{{ $t('config.stereo_layout_full_tb') }}</option>
+        <option value="half_tb">{{ $t('config.stereo_layout_half_tb') }}</option>
+      </select>
+      <div class="form-text">{{ $t('config.stereo_layout_desc') }}</div>
+    </div>
+
+    <div class="mb-3">
+      <label for="stereo_depth" class="form-label">{{ $t('config.stereo_depth') }}</label>
+      <input type="number" class="form-control" id="stereo_depth" min="0" max="100" placeholder="55" v-model="config.stereo_depth" />
+      <div class="form-text">{{ $t('config.stereo_depth_desc') }}</div>
+    </div>
+
+    <div class="mb-3">
+      <label for="stereo_convergence" class="form-label">{{ $t('config.stereo_convergence') }}</label>
+      <input type="number" class="form-control" id="stereo_convergence" min="-100" max="100" placeholder="0" v-model="config.stereo_convergence" />
+      <div class="form-text">{{ $t('config.stereo_convergence_desc') }}</div>
+    </div>
+
+    <Checkbox class="mb-3"
+              id="stereo_swap_eyes"
+              locale-prefix="config"
+              v-model="config.stereo_swap_eyes"
+              default="false"
+    ></Checkbox>
+
+    <Checkbox class="mb-3"
+              id="stereo_invert_depth"
+              locale-prefix="config"
+              v-model="config.stereo_invert_depth"
+              default="false"
+    ></Checkbox>
+
+    <div class="mb-3">
+      <label for="stereo_depth_model" class="form-label">{{ $t('config.stereo_depth_model') }}</label>
+      <input type="text" class="form-control" id="stereo_depth_model" placeholder="depth-anything-v2" v-model="config.stereo_depth_model" />
+      <div class="form-text">{{ $t('config.stereo_depth_model_desc') }}</div>
+    </div>
+
   </div>
 </template>

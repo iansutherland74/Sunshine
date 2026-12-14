@@ -250,6 +250,7 @@ namespace input {
 
     int env_logical_width;  ///< Width of the full capture environment after display scaling.
     int env_logical_height;  ///< Height of the full capture environment after display scaling.
+    int stereo_view {0};  ///< 1 when each half of the frame is one eye, 2 when eyes are stacked, 0 otherwise.
 
     /**
      * @brief Check whether the touch-port bounds are initialized.

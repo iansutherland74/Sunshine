@@ -40,6 +40,14 @@ describe('optional application fields', () => {
     output: '',
     'working-dir': '',
     'image-path': '',
+    stereo: {
+      mode: '',
+      layout: '',
+      depth: '',
+      convergence: '',
+      'swap-eyes': false,
+      'depth-model': '',
+    },
   }
 
   it.each([undefined, null])('defaults optional fields containing %s before editing and saving', value => {
@@ -81,7 +89,8 @@ describe('optional application fields', () => {
     Apps.methods.save.call(ctx)
 
     expect(ctx.editForm).toEqual({ ...app, index: 0 })
-    expect(JSON.parse(apiFetch.mock.calls[0][1].body)).toEqual({ ...app, index: 0 })
+    const { stereo: _stereo, ...saved } = { ...app, index: 0 }
+    expect(JSON.parse(apiFetch.mock.calls[0][1].body)).toEqual(saved)
     expect(app).not.toHaveProperty('index')
   })
 })

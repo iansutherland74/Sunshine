@@ -8,6 +8,15 @@
       "image-path": "desktop.png"
     },
     {
+      "name": "3D Desktop",
+      "image-path": "desktop.png",
+      "stereo": {
+        "mode": "convert",
+        "layout": "auto",
+        "depth-model": "depth-anything-v2"
+      }
+    },
+    {
       "name": "Steam Big Picture",
       "detached": [
         "open steam://open/bigpicture"

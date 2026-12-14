@@ -130,14 +130,61 @@ watch(
         <option v-if="platform === 'windows'" value="" disabled>{{ $t('config.gamepad_driver_select') }}</option>
         <option v-if="platform === 'windows'" value="all">{{ $t('config.gamepad_driver_all') }}</option>
         <option value="virtualhid">{{ $t('config.gamepad_driver_virtualhid') }}</option>
+        <option v-if="platform === 'macos'" value="keyboard_mouse">{{ $t('config.gamepad_driver_keyboard_mouse') }}</option>
         <option v-if="platform === 'windows'" value="vigembus">{{ $t('config.gamepad_driver_vigembus') }}</option>
         <option value="none">{{ $t('config.gamepad_driver_none') }}</option>
       </select>
       <div class="form-text">{{ $t(platform === 'macos' ? 'config.gamepad_driver_macos_desc' : 'config.gamepad_driver_desc') }}</div>
     </div>
 
+    <div v-if="platform === 'macos' && config.controller === 'enabled' && config.gamepad_driver !== 'none'">
+      <div class="mb-3">
+        <label for="gamepad_keyboard_deadzone" class="form-label">{{ $t('config.gamepad_keyboard_deadzone') }}</label>
+        <input type="number" class="form-control" id="gamepad_keyboard_deadzone" min="0" max="32767"
+               v-model="config.gamepad_keyboard_deadzone" />
+        <div class="form-text">{{ $t('config.gamepad_keyboard_deadzone_desc') }}</div>
+      </div>
+      <div class="mb-3">
+        <label for="gamepad_keyboard_sensitivity" class="form-label">{{ $t('config.gamepad_keyboard_sensitivity') }}</label>
+        <input type="number" class="form-control" id="gamepad_keyboard_sensitivity" min="1" max="500"
+               v-model="config.gamepad_keyboard_sensitivity" />
+        <div class="form-text">{{ $t('config.gamepad_keyboard_sensitivity_desc') }}</div>
+      </div>
+      <div class="mb-3">
+        <label for="gamepad_keyboard_pulse_hz" class="form-label">{{ $t('config.gamepad_keyboard_pulse_hz') }}</label>
+        <input type="number" class="form-control" id="gamepad_keyboard_pulse_hz" min="1" max="60"
+               v-model="config.gamepad_keyboard_pulse_hz" />
+        <div class="form-text">{{ $t('config.gamepad_keyboard_pulse_hz_desc') }}</div>
+      </div>
+      <div class="mb-3">
+        <label for="gamepad_keyboard_scroll_speed" class="form-label">{{ $t('config.gamepad_keyboard_scroll_speed') }}</label>
+        <input type="number" class="form-control" id="gamepad_keyboard_scroll_speed" min="1" max="5000"
+               v-model="config.gamepad_keyboard_scroll_speed" />
+        <div class="form-text">{{ $t('config.gamepad_keyboard_scroll_speed_desc') }}</div>
+      </div>
+      <div class="mb-3">
+        <label for="gamepad_keyboard_stick_mode" class="form-label">{{ $t('config.gamepad_keyboard_stick_mode') }}</label>
+        <select id="gamepad_keyboard_stick_mode" class="form-select" v-model="config.gamepad_keyboard_stick_mode">
+          <option value="digital">{{ $t('config.gamepad_keyboard_stick_mode_digital') }}</option>
+          <option value="pulse">{{ $t('config.gamepad_keyboard_stick_mode_pulse') }}</option>
+        </select>
+        <div class="form-text">{{ $t('config.gamepad_keyboard_stick_mode_desc') }}</div>
+      </div>
+      <div class="mb-3">
+        <label for="gamepad_keyboard_trigger_threshold" class="form-label">{{ $t('config.gamepad_keyboard_trigger_threshold') }}</label>
+        <input type="number" class="form-control" id="gamepad_keyboard_trigger_threshold" min="0" max="255"
+               v-model="config.gamepad_keyboard_trigger_threshold" />
+        <div class="form-text">{{ $t('config.gamepad_keyboard_trigger_threshold_desc') }}</div>
+      </div>
+      <div class="mb-3">
+        <label for="gamepad_keyboard_map" class="form-label">{{ $t('config.gamepad_keyboard_map') }}</label>
+        <textarea class="form-control" id="gamepad_keyboard_map" rows="3" v-model="config.gamepad_keyboard_map"></textarea>
+        <div class="form-text">{{ $t('config.gamepad_keyboard_map_desc') }}</div>
+      </div>
+    </div>
+
     <!-- Emulated Gamepad Type -->
-    <div class="mb-3" v-if="config.controller === 'enabled' && config.gamepad_driver !== 'none'">
+    <div class="mb-3" v-if="config.controller === 'enabled' && config.gamepad_driver !== 'none' && config.gamepad_driver !== 'keyboard_mouse'">
       <label for="gamepad" class="form-label">{{ $t('config.gamepad') }}</label>
       <select id="gamepad" class="form-select" v-model="config.gamepad">
         <option value="auto">{{ $t('_common.auto') }}</option>
@@ -149,12 +196,31 @@ watch(
         <option value="ds4">{{ $t('config.gamepad_ds4') }}</option>
         <option v-if="!vigembusOnly" value="ds5">{{ $t("config.gamepad_ds5") }}</option>
         <option v-if="!vigembusOnly" value="switch">{{ $t("config.gamepad_switch") }}</option>
+        <option v-if="!vigembusOnly" value="stadia">{{ $t("config.gamepad_stadia") }}</option>
       </select>
       <div class="form-text">{{ $t('config.gamepad_desc') }}</div>
     </div>
 
+    <div class="mb-3" v-if="config.controller === 'enabled' && config.gamepad === 'stadia'">
+      <label for="stadia_assistant_button" class="form-label">{{ $t('config.stadia_assistant_button') }}</label>
+      <select id="stadia_assistant_button" class="form-select" v-model="config.stadia_assistant_button">
+        <option value="none">{{ $t('config.stadia_assistant_button_none') }}</option>
+        <option value="a">A</option>
+        <option value="b">B</option>
+        <option value="x">X</option>
+        <option value="y">Y</option>
+        <option value="lb">LB</option>
+        <option value="rb">RB</option>
+        <option value="back">Back</option>
+        <option value="start">Start</option>
+        <option value="ls">LS</option>
+        <option value="rs">RS</option>
+      </select>
+      <div class="form-text">{{ $t('config.stadia_assistant_button_desc') }}</div>
+    </div>
+
     <!-- Additional options based on gamepad type -->
-    <template v-if="config.controller === 'enabled' && config.gamepad_driver !== 'none'">
+    <template v-if="config.controller === 'enabled' && config.gamepad_driver !== 'none' && config.gamepad_driver !== 'keyboard_mouse'">
       <template v-if="config.gamepad === 'ds4' || config.gamepad === 'ds5' || config.gamepad === 'auto'">
         <div class="mb-3 accordion">
           <div class="accordion-item">
@@ -210,7 +276,7 @@ watch(
     </template>
 
     <!-- Home/Guide Button Emulation Timeout -->
-    <div class="mb-3" v-if="config.controller === 'enabled' && config.gamepad_driver !== 'none'">
+    <div class="mb-3" v-if="config.controller === 'enabled' && config.gamepad_driver !== 'none' && config.gamepad_driver !== 'keyboard_mouse'">
       <label for="back_button_timeout" class="form-label">{{ $t('config.back_button_timeout') }}</label>
       <input type="text" class="form-control" id="back_button_timeout" placeholder="-1"
              v-model="config.back_button_timeout" />

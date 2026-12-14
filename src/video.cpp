@@ -228,6 +228,63 @@ namespace video {
   util::Either<avcodec_buffer_t, int> vulkan_init_avcodec_hardware_input_buffer(platf::avcodec_encode_device_t *);
 
   int avcodec_software_encode_device_t::convert(platf::img_t &img) {
+    platf::img_t *source = &img;
+    platf::img_t stereo_frame;
+    const auto stereo_settings = stereo::effective_settings();
+    if (stereo_settings.mode != stereo::mode_e::off && img.data && sw_frame && sws_input_frame && sws_output_frame && sw_frame->width > 1 && sw_frame->height > 1 && img.width > 1 && img.height > 1) {
+      const auto geometry = stereo::negotiate(stereo_settings, sw_frame->width, sw_frame->height, img.width, img.height);
+      const int dst_pitch = geometry.encode_width * 4;
+      stereo_bgra.resize(static_cast<std::size_t>(dst_pitch) * static_cast<std::size_t>(geometry.encode_height));
+      const int source_pitch = img.pixel_pitch > 0 ? img.pixel_pitch : (img.row_pitch / std::max(img.width, 1));
+      if (stereo_settings.mode == stereo::mode_e::convert && stereo_settings.depth_model != stereo::depth_model_e::luma) {
+        static bool logged_software_depth = false;
+        if (!logged_software_depth) {
+          logged_software_depth = true;
+          BOOST_LOG(info) << "Software encode uses luminance depth. A Core ML depth package is applied on the macOS VideoToolbox path."sv;
+        }
+      }
+      if (!stereo::compose_bgrx(
+            img.data,
+            img.width,
+            img.height,
+            img.row_pitch,
+            source_pitch,
+            stereo_bgra.data(),
+            geometry.encode_width,
+            geometry.encode_height,
+            dst_pitch,
+            stereo_settings,
+            geometry,
+            nullptr,
+            0,
+            0,
+            &stereo_depth
+          )) {
+        BOOST_LOG(error) << "Stereoscopic composition failed"sv;
+        return -1;
+      }
+      stereo_frame.data = stereo_bgra.data();
+      stereo_frame.width = geometry.encode_width;
+      stereo_frame.height = geometry.encode_height;
+      stereo_frame.pixel_pitch = 4;
+      stereo_frame.row_pitch = dst_pitch;
+      if (!stereo_input_ready || sws_input_frame->width != geometry.encode_width || sws_input_frame->height != geometry.encode_height || sws_src_format != AV_PIX_FMT_BGR0) {
+        sws_input_frame->width = geometry.encode_width;
+        sws_input_frame->height = geometry.encode_height;
+        sws_output_frame->width = sw_frame->width;
+        sws_output_frame->height = sw_frame->height;
+        offsetW = 0;
+        offsetH = 0;
+        sws_src_format = AV_PIX_FMT_BGR0;
+        if (reinit_sws(AV_PIX_FMT_BGR0) < 0) {
+          return -1;
+        }
+        apply_colorspace();
+        stereo_input_ready = true;
+      }
+      source = &stereo_frame;
+    }
+
     // If we need to add aspect ratio padding, we need to scale into an intermediate output buffer
     bool requires_padding = (sw_frame->width != sws_output_frame->width || sw_frame->height != sws_output_frame->height);
 
@@ -236,7 +293,7 @@ namespace video {
     // KMS/DMABUF captures deliver BGR0 (4 bytes per pixel). The capture
     // backend reports bytes per pixel in img.pixel_pitch; fall back to the row
     // pitch heuristic when it is unavailable.
-    const auto pixel_pitch = img.pixel_pitch > 0 ? img.pixel_pitch : (img.row_pitch / std::max(img.width, 1));
+    const auto pixel_pitch = source->pixel_pitch > 0 ? source->pixel_pitch : (source->row_pitch / std::max(source->width, 1));
     const auto input_fmt = (pixel_pitch == 1) ? AV_PIX_FMT_NV12 : AV_PIX_FMT_BGR0;
 
     // The sws context is created with the default BGR0 source format;
@@ -251,11 +308,11 @@ namespace video {
     }
 
     // Setup the input frame using the caller's img_t
-    sws_input_frame->data[0] = img.data;
-    sws_input_frame->linesize[0] = img.row_pitch;
+    sws_input_frame->data[0] = source->data;
+    sws_input_frame->linesize[0] = source->row_pitch;
     if (input_fmt == AV_PIX_FMT_NV12) {
-      sws_input_frame->data[1] = img.data + static_cast<std::size_t>(img.row_pitch) * img.height;
-      sws_input_frame->linesize[1] = img.row_pitch;
+      sws_input_frame->data[1] = source->data + static_cast<std::size_t>(source->row_pitch) * source->height;
+      sws_input_frame->linesize[1] = source->row_pitch;
     } else {
       sws_input_frame->data[1] = nullptr;
       sws_input_frame->linesize[1] = 0;
@@ -2878,6 +2935,13 @@ namespace video {
     auto offsetX = (config.width - w2) * 0.5f;
     auto offsetY = (config.height - h2) * 0.5f;
 
+    int stereo_view = 0;
+    const auto stereo_settings = stereo::effective_settings();
+    if (stereo_settings.mode != stereo::mode_e::off) {
+      const auto geometry = stereo::negotiate(stereo_settings, config.width, config.height, display->width, display->height);
+      stereo_view = geometry.top_bottom ? 2 : 1;
+    }
+
     return input::touch_port_t {
       {
         display->offset_x,
@@ -2898,7 +2962,8 @@ namespace video {
       1.0f / scalar,
       scalar_tpcoords,
       display_env_logical_width,
-      display_env_logical_height
+      display_env_logical_height,
+      stereo_view
     };
   }
 

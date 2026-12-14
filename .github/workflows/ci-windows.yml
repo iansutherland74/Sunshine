@@ -97,6 +97,7 @@ jobs:
           dependencies=(
             "git"
             "mingw-w64-${TOOLCHAIN}-boost"
+            "patch"
             "mingw-w64-${TOOLCHAIN}-cmake"
             "mingw-w64-${TOOLCHAIN}-cppwinrt"
             "mingw-w64-${TOOLCHAIN}-curl-winssl"

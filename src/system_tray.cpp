@@ -531,16 +531,16 @@ namespace system_tray {
       };
     }
     #else
-    if (config::input.controller && config::input.gamepad_driver != config::GAMEPAD_DRIVER_NONE && notify_if_unlicensed && !license.licensed()) {
+    if (config::input.controller && config::input.gamepad_driver != config::GAMEPAD_DRIVER_NONE && config::input.gamepad_driver != config::GAMEPAD_DRIVER_KEYBOARD_MOUSE && notify_if_unlicensed && !license.licensed()) {
       if (license.service_available) {
         tray.notification_title = "Virtual HID Broker License";
-        tray.notification_text = "Activate a machine license to use virtual gamepads. Click to manage the license.";
+        tray.notification_text = "Virtual gamepads need a license. Gamepads are using keyboard and mouse until then. Click to manage the license.";
         tray.notification_cb = []() {
           launch_ui("/troubleshooting#virtualhid-license");
         };
       } else {
         tray.notification_title = "Virtual HID Broker Is Unavailable";
-        tray.notification_text = "Install and start Virtual HID Broker to use virtual gamepads. Click to download.";
+        tray.notification_text = "Virtual HID Broker is unavailable. Gamepads are using keyboard and mouse until it is installed. Click to download.";
         tray.notification_cb = []() {
           tray_virtualhid_download_cb(nullptr);
         };
