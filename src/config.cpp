@@ -867,6 +867,14 @@ namespace config {
     true,  // always send scancodes
     true,  // high resolution scrolling
     true,  // native pen/touch support
+
+    6553,  // gamepad_keyboard_deadzone
+    16,  // gamepad_keyboard_sensitivity
+    25,  // gamepad_keyboard_pulse_hz
+    480,  // gamepad_keyboard_scroll_speed
+    "digital",  // gamepad_keyboard_stick_mode
+    30,  // gamepad_keyboard_trigger_threshold
+    {},  // gamepad_keyboard_map
   };
 
   /**
@@ -1922,7 +1930,15 @@ namespace config {
                                                                         GAMEPAD_DRIVER_VIRTUALHID,
                                                                         GAMEPAD_DRIVER_VIGEMBUS,
                                                                         GAMEPAD_DRIVER_NONE,
+                                                                        GAMEPAD_DRIVER_KEYBOARD_MOUSE,
                                                                       });
+    int_between_f(vars, "gamepad_keyboard_deadzone", input.gamepad_keyboard_deadzone, {0, 32767});
+    int_between_f(vars, "gamepad_keyboard_sensitivity", input.gamepad_keyboard_sensitivity, {1, 500});
+    int_between_f(vars, "gamepad_keyboard_pulse_hz", input.gamepad_keyboard_pulse_hz, {1, 60});
+    int_between_f(vars, "gamepad_keyboard_scroll_speed", input.gamepad_keyboard_scroll_speed, {1, 5000});
+    string_restricted_f(vars, "gamepad_keyboard_stick_mode", input.gamepad_keyboard_stick_mode, {"digital"sv, "pulse"sv});
+    int_between_f(vars, "gamepad_keyboard_trigger_threshold", input.gamepad_keyboard_trigger_threshold, {0, 255});
+    string_f(vars, "gamepad_keyboard_map", input.gamepad_keyboard_map);
     string_restricted_f(vars, "gamepad"s, input.gamepad, get_supported_gamepad_options());
 #ifdef _WIN32
     if (input.gamepad_driver == GAMEPAD_DRIVER_VIGEMBUS && input.gamepad != "auto"sv && input.gamepad != "x360"sv && input.gamepad != "ds4"sv) {

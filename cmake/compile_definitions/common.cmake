@@ -200,6 +200,8 @@ set(SUNSHINE_TARGET_FILES
         "${CMAKE_SOURCE_DIR}/src/stereo.h"
         "${CMAKE_SOURCE_DIR}/src/stereo.cpp"
         "${CMAKE_SOURCE_DIR}/src/stereo_runtime.cpp"
+        "${CMAKE_SOURCE_DIR}/src/gamepad_keyboard.h"
+        "${CMAKE_SOURCE_DIR}/src/gamepad_keyboard.cpp"
         ${PLATFORM_TARGET_FILES})
 
 if(NOT SUNSHINE_ASSETS_DIR_DEF)

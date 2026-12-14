@@ -6,6 +6,7 @@
 // standard includes
 #include <algorithm>
 #include <array>
+#include <chrono>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -20,9 +21,13 @@
 
 // lib includes
 #include <lizardbyte/common/env.h>
+#ifdef __APPLE__
+#include <libvirtualhid/license.hpp>
+#endif
 
 // local includes
 #include "src/config.h"
+#include "src/gamepad_keyboard.h"
 #include "src/logging.h"
 #include "virtualhid_input.h"
 
@@ -1185,6 +1190,7 @@ namespace platf {
   }
 
   void freeInput(input_raw_t *input) {
+    gamepad_keyboard::post_events(gamepad_keyboard::shared_session().release_all());
     std::default_delete<input_raw_t> {}(input);
   }
 
@@ -1238,31 +1244,94 @@ namespace platf {
   }
 
 #ifndef _WIN32
+  namespace {
+    /**
+     * @brief True when controller packets should become keyboard and mouse events.
+     *
+     * The licence status is only read. A missing broker or licence selects the fallback on macOS.
+     *
+     * @param input Platform input backend that owns the virtual-HID runtime.
+     * @return True when the keyboard and mouse translator should handle this pad.
+     */
+    bool keyboard_mouse_active(input_t &input) {
+      bool ready = true;
+  #ifdef __APPLE__
+      ready = false;
+      auto &context = virtualhid::get_input_context(input);
+      if (context.runtime) {
+        const auto driver = config::input.gamepad_driver.empty() ? config::GAMEPAD_DRIVER_VIRTUALHID : std::string_view {config::input.gamepad_driver};
+        ready = virtualhid::should_use_gamepad_runtime(context.runtime->capabilities(), driver, lvh::get_license_status().license.licensed());
+      }
+  #else
+      (void) input;
+  #endif
+      return gamepad_keyboard::uses_keyboard_mouse(ready);
+    }
+
+    /**
+     * @brief Monotonic sample time in seconds for pulse and scroll.
+     *
+     * @return Seconds since the steady clock epoch.
+     */
+    double keyboard_mouse_now() {
+      return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
+    }
+  }  // namespace
+
   int alloc_gamepad(input_t &input, const gamepad_id_t &id, const gamepad_arrival_t &metadata, feedback_queue_t feedback_queue) {
+    if (keyboard_mouse_active(input)) {
+      gamepad_keyboard::shared_session().set_settings(gamepad_keyboard::settings_from_config());
+      gamepad_keyboard::shared_session().alloc(id.globalIndex);
+      BOOST_LOG(info) << "Gamepad "sv << id.globalIndex << " will use keyboard and mouse"sv;
+      return 0;
+    }
     return virtualhid::alloc_gamepad(virtualhid::get_input_context(input), id, metadata, std::move(feedback_queue));
   }
 
   int rebind_gamepad(input_t &input, const gamepad_id_t &id, feedback_queue_t feedback_queue) {
+    if (keyboard_mouse_active(input)) {
+      gamepad_keyboard::shared_session().alloc(id.globalIndex);
+      return 0;
+    }
     return virtualhid::rebind_gamepad(virtualhid::get_input_context(input), id, std::move(feedback_queue));
   }
 
   void free_gamepad(input_t &input, int nr) {
+    if (keyboard_mouse_active(input)) {
+      gamepad_keyboard::post_events(gamepad_keyboard::shared_session().release(nr));
+      return;
+    }
     virtualhid::free_gamepad(virtualhid::get_input_context(input), nr);
   }
 
   void gamepad_update(input_t &input, int nr, const gamepad_state_t &gamepad_state) {
+    if (keyboard_mouse_active(input)) {
+      auto &session = gamepad_keyboard::shared_session();
+      session.set_settings(gamepad_keyboard::settings_from_config());
+      gamepad_keyboard::post_events(session.update(nr, gamepad_state, keyboard_mouse_now()));
+      return;
+    }
     virtualhid::gamepad_update(virtualhid::get_input_context(input), nr, gamepad_state);
   }
 
   void gamepad_touch(input_t &input, const gamepad_touch_t &touch) {
+    if (keyboard_mouse_active(input)) {
+      return;
+    }
     virtualhid::gamepad_touch(virtualhid::get_input_context(input), touch);
   }
 
   void gamepad_motion(input_t &input, const gamepad_motion_t &motion) {
+    if (keyboard_mouse_active(input)) {
+      return;
+    }
     virtualhid::gamepad_motion(virtualhid::get_input_context(input), motion);
   }
 
   void gamepad_battery(input_t &input, const gamepad_battery_t &battery) {
+    if (keyboard_mouse_active(input)) {
+      return;
+    }
     virtualhid::gamepad_battery(virtualhid::get_input_context(input), battery);
   }
 #endif

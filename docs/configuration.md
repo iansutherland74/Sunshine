@@ -336,7 +336,7 @@ consent prompt for directory ACLs, so the Web UI shows setup steps for correctin
             HID Broker license on Windows, it automatically sets this option to `all` when it is missing.
             @warning{ViGEmBus has limited gamepad features, supports only Xbox 360 and DualShock 4 emulation, and has
             reached end of life. Selecting `vigembus` also suppresses Virtual HID Broker startup notifications.}
-            @note{`all` and `vigembus` apply only to Windows. On macOS, an unset value uses Virtual HID Broker.}
+            @note{`all` and `vigembus` apply only to Windows. On macOS, an unset or `virtualhid` value uses Virtual HID Broker when it has a valid license, and keyboard and mouse when the broker or license is unavailable.}
         </td>
     </tr>
     <tr>
@@ -352,21 +352,203 @@ consent prompt for directory ACLs, so the Web UI shows setup steps for correctin
             @endcode</td>
     </tr>
     <tr>
-        <td rowspan="4">Choices</td>
+        <td rowspan="5">Choices</td>
         <td>all</td>
         <td>Windows only: prefer Virtual HID Broker when it is available and licensed, with ViGEmBus as a limited fallback.</td>
     </tr>
     <tr>
         <td>virtualhid</td>
-        <td>Use Virtual HID Broker for gamepads. An active paid license is required; Windows ViGEmBus fallback is disabled.</td>
+        <td>Use Virtual HID Broker for gamepads. An active paid license is required; Windows ViGEmBus fallback is disabled. On macOS, keyboard and mouse is used when the broker or license is unavailable.</td>
     </tr>
     <tr>
         <td>vigembus</td>
         <td>Windows only: use ViGEmBus for gamepads and hide Virtual HID Broker status and licensing details.</td>
     </tr>
     <tr>
+        <td>keyboard_mouse</td>
+        <td>macOS: turn each Moonlight gamepad into keyboard, mouse, and scroll events. This does not create a virtual gamepad and does not require Virtual HID Broker.</td>
+    </tr>
+    <tr>
         <td>none</td>
-        <td>Disable virtual gamepads on Windows and macOS without changing keyboard or mouse input. Suppress broker and driver choice notices.</td>
+        <td>Disable virtual gamepads on Windows and macOS without changing keyboard or mouse input. Suppress broker and driver choice notices. On macOS this also disables the keyboard and mouse fallback.</td>
+    </tr>
+</table>
+
+### gamepad_keyboard_deadzone
+
+<table>
+    <tr>
+        <td>Description</td>
+        <td colspan="2">
+            Stick counts inside this distance from center are ignored by the macOS keyboard and mouse fallback.
+            Left-stick WASD and right-stick mouse look both use it.
+        </td>
+    </tr>
+    <tr>
+        <td>Default</td>
+        <td colspan="2">@code{}
+            6553
+            @endcode</td>
+    </tr>
+    <tr>
+        <td>Range</td>
+        <td colspan="2">0-32767</td>
+    </tr>
+</table>
+
+### gamepad_keyboard_sensitivity
+
+<table>
+    <tr>
+        <td>Description</td>
+        <td colspan="2">
+            Pointer pixels moved by one controller packet at full right-stick deflection.
+            A trigger whose mode is <code>mouse</code> uses the same scale at full pressure.
+            Positive stick Y moves the pointer up.
+        </td>
+    </tr>
+    <tr>
+        <td>Default</td>
+        <td colspan="2">@code{}
+            16
+            @endcode</td>
+    </tr>
+    <tr>
+        <td>Range</td>
+        <td colspan="2">1-500</td>
+    </tr>
+</table>
+
+### gamepad_keyboard_pulse_hz
+
+<table>
+    <tr>
+        <td>Description</td>
+        <td colspan="2">
+            Repeat rate for proportional pulses, in hertz. A trigger or stick axis in pulse mode
+            holds its mapped control for <code>pressure / pulse_hz</code> seconds of each cycle and releases it for the rest.
+            Pressure is 0 below the deadzone or trigger threshold and 1 at full deflection or a full pull.
+            Full pressure holds the control down instead of pulsing. 20 to 30 is a useful range for throttle and walking.
+        </td>
+    </tr>
+    <tr>
+        <td>Default</td>
+        <td colspan="2">@code{}
+            25
+            @endcode</td>
+    </tr>
+    <tr>
+        <td>Range</td>
+        <td colspan="2">1-60</td>
+    </tr>
+</table>
+
+### gamepad_keyboard_scroll_speed
+
+<table>
+    <tr>
+        <td>Description</td>
+        <td colspan="2">
+            Scroll pixels per second at a full trigger pull when that trigger's mode is <code>scroll</code>.
+            Slower pressure scrolls more slowly. A gap between packets longer than a tenth of a second is clamped, so a stall does not fling the wheel.
+        </td>
+    </tr>
+    <tr>
+        <td>Default</td>
+        <td colspan="2">@code{}
+            480
+            @endcode</td>
+    </tr>
+    <tr>
+        <td>Range</td>
+        <td colspan="2">1-5000</td>
+    </tr>
+</table>
+
+### gamepad_keyboard_stick_mode
+
+<table>
+    <tr>
+        <td>Description</td>
+        <td colspan="2">
+            How the left stick drives WASD. <code>digital</code> holds the key while the stick is outside the deadzone.
+            <code>pulse</code> uses the same duty cycle as a trigger pulse, so a light push taps the key and a full push holds it.
+            <code>ls_mode</code> in <code>gamepad_keyboard_map</code> overrides this.
+        </td>
+    </tr>
+    <tr>
+        <td>Default</td>
+        <td colspan="2">@code{}
+            digital
+            @endcode</td>
+    </tr>
+    <tr>
+        <td rowspan="2">Choices</td>
+        <td>digital</td>
+        <td>Hold WASD outside the deadzone.</td>
+    </tr>
+    <tr>
+        <td>pulse</td>
+        <td>Pulse WASD in proportion to deflection.</td>
+    </tr>
+</table>
+
+### gamepad_keyboard_trigger_threshold
+
+<table>
+    <tr>
+        <td>Description</td>
+        <td colspan="2">
+            Trigger counts below this value do nothing. Digital mode presses its binding once the value reaches the threshold.
+            Pulse, scroll, and mouse-axis modes treat the threshold as zero pressure and a value of 255 as full pressure.
+        </td>
+    </tr>
+    <tr>
+        <td>Default</td>
+        <td colspan="2">@code{}
+            30
+            @endcode</td>
+    </tr>
+    <tr>
+        <td>Range</td>
+        <td colspan="2">0-255</td>
+    </tr>
+</table>
+
+### gamepad_keyboard_map
+
+<table>
+    <tr>
+        <td>Description</td>
+        <td colspan="2">
+            Optional comma-separated <code>key=value</code> overrides. An empty value keeps the defaults below.
+            Several controllers are merged: a key stays down while any controller holds it, and pointer and scroll motion from every controller is added.
+            <br>
+            Default controls: left stick WASD, right stick mouse, right trigger left click, left trigger right click,
+            A Space, B Left Ctrl, X R, Y E, left bumper Q, right bumper F, D-pad arrows, Start Escape, Back Tab,
+            left stick click Left Shift, right stick click V.
+            <br>
+            Trigger modes, set with <code>lt_mode</code> and <code>rt_mode</code>:
+            <code>digital</code> holds the mapped button,
+            <code>pulse</code> pulses that button at <code>gamepad_keyboard_pulse_hz</code>,
+            <code>scroll</code> scrolls in the direction named by <code>lt_scroll</code> or <code>rt_scroll</code> (<code>up</code>, <code>down</code>, <code>left</code>, <code>right</code>),
+            and <code>mouse</code> moves the pointer on <code>lt_axis</code> or <code>rt_axis</code> (<code>x</code>, <code>-x</code>, <code>y</code>, <code>-y</code>).
+            The default trigger mode is digital. Default scroll is left trigger down and right trigger up.
+            Default mouse axes are left trigger <code>-x</code> and right trigger <code>x</code>.
+            Key names include <code>a</code> through the letters used above, <code>space</code>, <code>lctrl</code>, <code>lshift</code>, <code>esc</code>, <code>tab</code>, the arrows, and <code>mouse_left</code>, <code>mouse_right</code>, <code>mouse_middle</code>.
+        </td>
+    </tr>
+    <tr>
+        <td>Default</td>
+        <td colspan="2">@code{}
+            empty
+            @endcode</td>
+    </tr>
+    <tr>
+        <td>Example</td>
+        <td colspan="2">@code{}
+            gamepad_keyboard_map = lt_mode=pulse, lt=w, rt_mode=scroll, rt_scroll=up, ls_mode=pulse
+            @endcode</td>
     </tr>
 </table>
 

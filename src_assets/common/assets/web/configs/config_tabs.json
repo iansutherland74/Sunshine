@@ -17,6 +17,13 @@
     "options": {
       "controller": "enabled",
       "gamepad_driver": "",
+      "gamepad_keyboard_deadzone": 6553,
+      "gamepad_keyboard_sensitivity": 16,
+      "gamepad_keyboard_pulse_hz": 25,
+      "gamepad_keyboard_scroll_speed": 480,
+      "gamepad_keyboard_stick_mode": "digital",
+      "gamepad_keyboard_trigger_threshold": 30,
+      "gamepad_keyboard_map": "",
       "gamepad": "auto",
       "ds4_back_as_touchpad_click": "enabled",
       "motion_as_ds4": "enabled",

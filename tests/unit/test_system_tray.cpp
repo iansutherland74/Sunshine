@@ -671,7 +671,7 @@ TEST_F(SystemTrayTest, ShowsMacBrokerLicenseAndAvailabilityWithOptionalStartupNo
   EXPECT_STREQ(menu[2].text, "Virtual gamepads are locked");
   EXPECT_STREQ(menu[3].text, "License service: Available");
   EXPECT_STREQ(tray_data.notification_title, "Virtual HID Broker License");
-  EXPECT_STREQ(tray_data.notification_text, "Activate a machine license to use virtual gamepads. Click to manage the license.");
+  EXPECT_STREQ(tray_data.notification_text, "Virtual gamepads need a license. Gamepads are using keyboard and mouse until then. Click to manage the license.");
   EXPECT_STREQ(tray_data.notification_icon, tray_data.allIconPaths[4]);
   EXPECT_NE(tray_data.notification_cb, nullptr);
 
@@ -681,11 +681,16 @@ TEST_F(SystemTrayTest, ShowsMacBrokerLicenseAndAvailabilityWithOptionalStartupNo
   EXPECT_STREQ(menu[0].text, "Status: Unavailable");
   EXPECT_STREQ(menu[3].text, "License service: Unavailable");
   EXPECT_STREQ(tray_data.notification_title, "Virtual HID Broker Is Unavailable");
-  EXPECT_STREQ(tray_data.notification_text, "Install and start Virtual HID Broker to use virtual gamepads. Click to download.");
+  EXPECT_STREQ(tray_data.notification_text, "Virtual HID Broker is unavailable. Gamepads are using keyboard and mouse until it is installed. Click to download.");
   EXPECT_STREQ(tray_data.notification_icon, tray_data.allIconPaths[4]);
   EXPECT_NE(tray_data.notification_cb, nullptr);
 
   system_tray::update_tray_virtualhid_license(license, false);
+  EXPECT_EQ(tray_data.notification_title, nullptr);
+  EXPECT_EQ(tray_data.notification_cb, nullptr);
+
+  config::input.gamepad_driver = config::GAMEPAD_DRIVER_KEYBOARD_MOUSE;
+  system_tray::update_tray_virtualhid_license(license, true);
   EXPECT_EQ(tray_data.notification_title, nullptr);
   EXPECT_EQ(tray_data.notification_cb, nullptr);
 

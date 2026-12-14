@@ -238,6 +238,7 @@ describe('gamepad input configuration', () => {
     expect(backend.findAll('option').map(option => option.attributes('value'))).toContain('none')
     if (platform === 'macos') {
       expect(backend.element.value).toBe('virtualhid')
+      expect(backend.findAll('option').map(option => option.attributes('value'))).toContain('keyboard_mouse')
     }
 
     await backend.setValue('none')
