@@ -341,6 +341,7 @@ namespace config {
     std::string gamepad_keyboard_stick_mode;  ///< `digital` or `pulse` left-stick response.
     int gamepad_keyboard_trigger_threshold;  ///< Trigger counts ignored below this value.
     std::string gamepad_keyboard_map;  ///< Optional `key=value` overrides for the keyboard and mouse fallback.
+    std::string stadia_assistant_button;  ///< Moonlight button that also sets the Stadia Assistant bit, or `none`.
   };
 
   namespace flag {

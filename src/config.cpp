@@ -875,6 +875,7 @@ namespace config {
     "digital",  // gamepad_keyboard_stick_mode
     30,  // gamepad_keyboard_trigger_threshold
     {},  // gamepad_keyboard_map
+    "none",  // stadia_assistant_button
   };
 
   /**
@@ -1940,6 +1941,19 @@ namespace config {
     int_between_f(vars, "gamepad_keyboard_trigger_threshold", input.gamepad_keyboard_trigger_threshold, {0, 255});
     string_f(vars, "gamepad_keyboard_map", input.gamepad_keyboard_map);
     string_restricted_f(vars, "gamepad"s, input.gamepad, get_supported_gamepad_options());
+    string_restricted_f(vars, "stadia_assistant_button", input.stadia_assistant_button, {
+                                                                                          "none"sv,
+                                                                                          "a"sv,
+                                                                                          "b"sv,
+                                                                                          "x"sv,
+                                                                                          "y"sv,
+                                                                                          "lb"sv,
+                                                                                          "rb"sv,
+                                                                                          "back"sv,
+                                                                                          "start"sv,
+                                                                                          "ls"sv,
+                                                                                          "rs"sv,
+                                                                                        });
 #ifdef _WIN32
     if (input.gamepad_driver == GAMEPAD_DRIVER_VIGEMBUS && input.gamepad != "auto"sv && input.gamepad != "x360"sv && input.gamepad != "ds4"sv) {
       BOOST_LOG(warning) << "Gamepad type '"sv << input.gamepad << "' is not supported by ViGEmBus; using automatic selection"sv;

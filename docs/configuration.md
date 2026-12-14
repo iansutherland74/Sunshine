@@ -564,6 +564,7 @@ consent prompt for directory ACLs, so the Web UI shows setup steps for correctin
             reported controller family. For an unknown family, Sunshine can select a PlayStation-style
             controller from motion or touchpad support. The default is an Xbox-style controller.
             @note{When gamepad_driver is `vigembus` on Windows, only auto, x360, and ds4 are available.}
+            @note{`stadia` is opt-in. Automatic selection does not choose it.}
         </td>
     </tr>
     <tr>
@@ -579,7 +580,7 @@ consent prompt for directory ACLs, so the Web UI shows setup steps for correctin
             @endcode</td>
     </tr>
     <tr>
-        <td rowspan="7">Choices</td>
+        <td rowspan="8">Choices</td>
         <td>generic</td>
         <td>Generic HID gamepad</td>
     </tr>
@@ -606,6 +607,80 @@ consent prompt for directory ACLs, so the Web UI shows setup steps for correctin
     <tr>
         <td>xseries</td>
         <td>Xbox Series controller</td>
+    </tr>
+    <tr>
+        <td>stadia</td>
+        <td>Google Stadia controller. The broker still receives a generic kind. Report bytes follow the public Stadia layout, including Capture from Moonlight's miscellaneous button and the Stadia button from Home.</td>
+    </tr>
+</table>
+
+### stadia_assistant_button
+
+<table>
+    <tr>
+        <td>Description</td>
+        <td colspan="2">
+            Moonlight does not send the Stadia Assistant button. When <code>gamepad</code> is <code>stadia</code>,
+            the named button also sets the Assistant bit and still performs its normal action.
+            <code>none</code> leaves Assistant unmapped.
+        </td>
+    </tr>
+    <tr>
+        <td>Default</td>
+        <td colspan="2">@code{}
+            none
+            @endcode</td>
+    </tr>
+    <tr>
+        <td>Example</td>
+        <td colspan="2">@code{}
+            stadia_assistant_button = none
+            @endcode</td>
+    </tr>
+    <tr>
+        <td rowspan="11">Choices</td>
+        <td>none</td>
+        <td>Do not set Assistant.</td>
+    </tr>
+    <tr>
+        <td>a</td>
+        <td>Also set Assistant when A is pressed.</td>
+    </tr>
+    <tr>
+        <td>b</td>
+        <td>Also set Assistant when B is pressed.</td>
+    </tr>
+    <tr>
+        <td>x</td>
+        <td>Also set Assistant when X is pressed.</td>
+    </tr>
+    <tr>
+        <td>y</td>
+        <td>Also set Assistant when Y is pressed.</td>
+    </tr>
+    <tr>
+        <td>lb</td>
+        <td>Also set Assistant when the left bumper is pressed.</td>
+    </tr>
+    <tr>
+        <td>rb</td>
+        <td>Also set Assistant when the right bumper is pressed.</td>
+    </tr>
+    <tr>
+        <td>back</td>
+        <td>Also set Assistant when Back is pressed.</td>
+    </tr>
+    <tr>
+        <td>start</td>
+        <td>Also set Assistant when Start is pressed.</td>
+    </tr>
+    <tr>
+        <td>ls</td>
+        <td>Also set Assistant when the left stick is clicked.</td>
+    </tr>
+    <tr>
+        <td>rs</td>
+        <td>Also set Assistant when the right stick is clicked.</td>
     </tr>
 </table>
 

@@ -25,6 +25,7 @@
       "gamepad_keyboard_trigger_threshold": 30,
       "gamepad_keyboard_map": "",
       "gamepad": "auto",
+      "stadia_assistant_button": "none",
       "ds4_back_as_touchpad_click": "enabled",
       "motion_as_ds4": "enabled",
       "touchpad_as_ds4": "enabled",

@@ -78,6 +78,7 @@ CPMDeclarePackage(libvirtualhid
         # Windows compiles a source file from this submodule.
         GIT_SUBMODULES third-party/lizardbyte-common
         GIT_SUBMODULES_RECURSE FALSE
+        PATCHES "${PATCH_DIRECTORY}/libvirtualhid-stadia-profile.patch"
 )
 
 # moonlight-common-c

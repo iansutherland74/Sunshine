@@ -82,6 +82,7 @@ namespace platf::virtualhid {
       gamepad_profile_t {"ds4", lvh::GamepadProfileKind::dualshock4, lvh::profiles::dualshock4, LI_CTYPE_PS, gamepad_model_t::dualshock4},
       gamepad_profile_t {"ds5", lvh::GamepadProfileKind::dualsense, lvh::profiles::dualsense, LI_CTYPE_PS, gamepad_model_t::dualsense},
       gamepad_profile_t {"switch", lvh::GamepadProfileKind::switch_pro, lvh::profiles::switch_pro, LI_CTYPE_NINTENDO, gamepad_model_t::switch_pro},
+      gamepad_profile_t {"stadia", lvh::GamepadProfileKind::generic, lvh::profiles::stadia_gamepad},
     };
 
     void log_failure(std::string_view operation, const lvh::OperationStatus &status) {
@@ -175,6 +176,49 @@ namespace platf::virtualhid {
 
     float normalize_trigger(std::uint8_t value) {
       return static_cast<float>(value) / static_cast<float>(std::numeric_limits<std::uint8_t>::max());
+    }
+
+    /**
+     * @brief True when the configured stand-in button for Stadia Assistant is held.
+     *
+     * Moonlight does not transmit Assistant. The configured button is also reported as itself.
+     *
+     * @param flags Moonlight button mask.
+     * @return True when Assistant should be set in the Stadia report.
+     */
+    bool stadia_assistant_selected(std::uint32_t flags) {
+      const auto &button = config::input.stadia_assistant_button;
+      if (button == "a"sv) {
+        return flags & A;
+      }
+      if (button == "b"sv) {
+        return flags & B;
+      }
+      if (button == "x"sv) {
+        return flags & X;
+      }
+      if (button == "y"sv) {
+        return flags & Y;
+      }
+      if (button == "lb"sv) {
+        return flags & LEFT_BUTTON;
+      }
+      if (button == "rb"sv) {
+        return flags & RIGHT_BUTTON;
+      }
+      if (button == "back"sv) {
+        return flags & BACK;
+      }
+      if (button == "start"sv) {
+        return flags & START;
+      }
+      if (button == "ls"sv) {
+        return flags & LEFT_STICK;
+      }
+      if (button == "rs"sv) {
+        return flags & RIGHT_STICK;
+      }
+      return false;
     }
 
     lvh::ClientControllerType client_controller_type(std::uint8_t type) {
@@ -281,6 +325,7 @@ namespace platf::virtualhid {
       result.buttons.set(y, flags & Y);
       result.buttons.set(misc1, support.supports_misc1_button && (flags & MISC_BUTTON));
       result.buttons.set(touchpad, support.supports_touchpad_button && (flags & TOUCHPAD_BUTTON));
+      result.stadia_assistant = config::input.gamepad == "stadia"sv && stadia_assistant_selected(flags);
 
       if (support.supports_touchpad_button && config::input.ds4_back_as_touchpad_click && configured_gamepad_supports_touchpad() && (flags & BACK)) {
         result.buttons.set(touchpad);

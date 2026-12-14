@@ -196,8 +196,27 @@ watch(
         <option value="ds4">{{ $t('config.gamepad_ds4') }}</option>
         <option v-if="!vigembusOnly" value="ds5">{{ $t("config.gamepad_ds5") }}</option>
         <option v-if="!vigembusOnly" value="switch">{{ $t("config.gamepad_switch") }}</option>
+        <option v-if="!vigembusOnly" value="stadia">{{ $t("config.gamepad_stadia") }}</option>
       </select>
       <div class="form-text">{{ $t('config.gamepad_desc') }}</div>
+    </div>
+
+    <div class="mb-3" v-if="config.controller === 'enabled' && config.gamepad === 'stadia'">
+      <label for="stadia_assistant_button" class="form-label">{{ $t('config.stadia_assistant_button') }}</label>
+      <select id="stadia_assistant_button" class="form-select" v-model="config.stadia_assistant_button">
+        <option value="none">{{ $t('config.stadia_assistant_button_none') }}</option>
+        <option value="a">A</option>
+        <option value="b">B</option>
+        <option value="x">X</option>
+        <option value="y">Y</option>
+        <option value="lb">LB</option>
+        <option value="rb">RB</option>
+        <option value="back">Back</option>
+        <option value="start">Start</option>
+        <option value="ls">LS</option>
+        <option value="rs">RS</option>
+      </select>
+      <div class="form-text">{{ $t('config.stadia_assistant_button_desc') }}</div>
     </div>
 
     <!-- Additional options based on gamepad type -->
