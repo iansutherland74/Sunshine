@@ -14,6 +14,6 @@
   },
   {
     "type": "patch",
-    "path": "../../../patches/libvirtualhid-stadia-profile.patch"
+    "path": "patches/libvirtualhid-stadia-profile.patch"
   }
 ]
