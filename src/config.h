@@ -15,6 +15,7 @@
 
 // local includes
 #include "nvenc/nvenc_config.h"
+#include "stereo.h"
 #include "string_hash.h"
 
 namespace config {
@@ -234,6 +235,13 @@ namespace config {
 
     int max_bitrate;  ///< Maximum bitrate ceiling in kbps for bitrate requested from the client.
     double minimum_fps_target;  ///< Lowest framerate that will be used when streaming. Range 0-1000, 0 = half of client's requested framerate.
+
+    /**
+     * @brief Stereoscopic packing applied between capture and encode.
+     *
+     * Disabled by default, which leaves capture and encode sizes unchanged.
+     */
+    stereo::settings_t stereo;
   };
 
   /**

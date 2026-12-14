@@ -26,7 +26,9 @@
 // local includes
 #include "src/logging.h"
 #include "src/platform/macos/av_img_t.h"
+#include "src/platform/macos/stereo_compose.h"
 #include "src/platform/macos/vt_encoder.h"
+#include "src/stereo.h"
 #include "src/utility.h"
 #include "src/video.h"
 
@@ -816,6 +818,8 @@ namespace {
       clear_retained_frames();
       pixel_converter.reset();
       target_colorspace = colorspace;
+      encode_width = client_config.width;
+      encode_height = client_config.height;
       resolution_fn(client_config.width, client_config.height);
 
       session = std::make_unique<vt_compression_session_t>();
@@ -834,6 +838,23 @@ namespace {
       }
 
       CVPixelBufferRef src = av_img->pixel_buffer->buf;
+      const auto stereo_settings = stereo::effective_settings();
+      if (stereo_settings.mode != stereo::mode_e::off) {
+        CVPixelBufferRef packed = platf::macos::compose_stereo_bgra(src, stereo_settings, encode_width, encode_height);
+        if (!packed) {
+          BOOST_LOG(error) << "Stereoscopic composition failed"sv;
+          return -1;
+        }
+        CVPixelBufferRef converted = pixel_converter.convert(packed, encode_width, encode_height, target_pixel_format, target_colorspace);
+        CVPixelBufferRelease(packed);
+        if (!converted) {
+          return -1;
+        }
+        clear_retained_frames();
+        converted_pixel_buffer = cv_pixel_buffer_ptr(converted, CVPixelBufferRelease);
+        return 0;
+      }
+
       const bool format_mismatch = target_pixel_format != 0 && CVPixelBufferGetPixelFormatType(src) != target_pixel_format;
       const bool hdr_to_sdr_mismatch = !video::colorspace_is_hdr(target_colorspace) && is_hdr_pixel_buffer(src);
 
@@ -892,6 +913,8 @@ namespace {
     }
 
     platf::vt::resolution_fn_t resolution_fn;
+    int encode_width = 0;  ///< Client frame width, in pixels. Capture may be smaller while stereo is on.
+    int encode_height = 0;  ///< Client frame height, in pixels.
     OSType target_pixel_format = 0;
     video::sunshine_colorspace_t target_colorspace {};
     vt_pixel_converter_t pixel_converter;

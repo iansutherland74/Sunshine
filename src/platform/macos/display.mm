@@ -13,6 +13,7 @@
 #include <optional>
 #include <string_view>
 #include <thread>
+#include <utility>
 #include <vector>
 
 // local includes
@@ -61,6 +62,53 @@ namespace platf {
     OSType videotoolbox_pixel_format(const video::config_t &config, bool is_hdr) {
       const auto colorspace {video::colorspace_from_client_config(config, is_hdr)};
       return colorspace.bit_depth == 10 ? kCVPixelFormatType_420YpCbCr10BiPlanarVideoRange : kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange;
+    }
+
+    /**
+     * @brief Capture size for the active stereo mode.
+     *
+     * Off mode returns the client size, which is what capture used before stereo existed.
+     *
+     * @param client_width Width requested by the client, in pixels.
+     * @param client_height Height requested by the client, in pixels.
+     * @param display_width Native display width, in pixels.
+     * @param display_height Native display height, in pixels.
+     * @param log_choice Write the chosen capture and encode size when stereo is on.
+     * @return Width and height ScreenCaptureKit or AVFoundation should produce.
+     */
+    std::pair<int, int> stereo_capture_size(int client_width, int client_height, int display_width, int display_height, bool log_choice = true) {
+      const auto settings = stereo::effective_settings();
+      const auto geometry = stereo::negotiate(settings, client_width, client_height, display_width, display_height);
+      if (log_choice && settings.mode != stereo::mode_e::off) {
+        BOOST_LOG(info) << "Stereo "sv << stereo::mode_text(settings.mode)
+                        << " layout "sv << stereo::layout_text(geometry.resolved)
+                        << " capture "sv << geometry.capture_width << 'x' << geometry.capture_height
+                        << " encode "sv << geometry.encode_width << 'x' << geometry.encode_height
+                        << " depth "sv << stereo::depth_model_text(settings);
+      }
+      return {geometry.capture_width, geometry.capture_height};
+    }
+
+    /**
+     * @brief Pixel format capture should produce while stereo is enabled.
+     *
+     * The warp reads packed BGRA. The encoder still receives its own format after composition.
+     *
+     * @param encoder_format Format the VideoToolbox session asked the capturer to use.
+     * @return BGRA when stereo is on, otherwise `encoder_format`.
+     */
+    OSType stereo_capture_format(OSType encoder_format) {
+      if (stereo::effective_settings().mode == stereo::mode_e::off) {
+        return encoder_format;
+      }
+      if (encoder_format != kCVPixelFormatType_32BGRA) {
+        static bool logged = false;
+        if (!logged) {
+          logged = true;
+          BOOST_LOG(info) << "Stereo capture is using 8-bit BGRA so the depth warp can run before encode"sv;
+        }
+      }
+      return kCVPixelFormatType_32BGRA;
     }
 
     /**
@@ -436,13 +484,16 @@ namespace platf {
      */
     std::unique_ptr<vt_encode_device_t> make_vt_encode_device(pix_fmt_e pix_fmt) override {
       auto *capture = av_capture;
+      const int native_width = this->width;
+      const int native_height = this->height;
       return vt::make_encode_device(
         pix_fmt,
-        [capture](int width, int height) {
-          [capture setFrameWidth:width frameHeight:height];
+        [capture, native_width, native_height](int width, int height) {
+          const auto capture_size = stereo_capture_size(width, height, native_width, native_height);
+          [capture setFrameWidth:capture_size.first frameHeight:capture_size.second];
         },
         [capture](int pixel_format) {
-          capture.pixelFormat = pixel_format;
+          capture.pixelFormat = stereo_capture_format(pixel_format);
         }
       );
     }
@@ -519,16 +570,23 @@ namespace platf {
     std::unique_ptr<vt_encode_device_t> make_vt_encode_device(pix_fmt_e pix_fmt) override {
       auto *capture = sc_capture;
       const bool hdr_capture = is_hdr();
+      const int native_width = this->width;
+      const int native_height = this->height;
       std::weak_ptr<std::atomic<bool>> started_wp = capture_started;
       return vt::make_encode_device(
         pix_fmt,
-        [capture, started_wp](int width, int height) {
+        [capture, started_wp, native_width, native_height](int width, int height) {
           if (const auto started = started_wp.lock(); !started || !started->load(std::memory_order_acquire)) {
-            [capture setFrameWidth:width frameHeight:height];
+            const auto capture_size = stereo_capture_size(width, height, native_width, native_height);
+            [capture setFrameWidth:capture_size.first frameHeight:capture_size.second];
           }
         },
         [capture, hdr_capture, started_wp](int pixel_format) {
           if (const auto started = started_wp.lock(); started && started->load(std::memory_order_acquire)) {
+            return;
+          }
+          if (stereo::effective_settings().mode != stereo::mode_e::off) {
+            capture.pixelFormat = stereo_capture_format(pixel_format);
             return;
           }
           if (hdr_capture && pixel_format != kCVPixelFormatType_420YpCbCr10BiPlanarVideoRange) {
@@ -653,9 +711,11 @@ namespace platf {
             const bool hdr_active {want_hdr && display->is_hdr()};
             display->watch_hdr_changes = want_hdr && display_helpers::supports_hdr_capture();
             const auto pixel_format {videotoolbox_pixel_format(config, hdr_active)};
-            [display->sc_capture setFrameWidth:config.width frameHeight:config.height];
-            display->sc_capture.pixelFormat = pixel_format;
-            display->sc_capture.hdrEnabled = hdr_active ? YES : NO;
+            const bool stereo_on = stereo::effective_settings().mode != stereo::mode_e::off;
+            const auto capture_size = stereo_capture_size(config.width, config.height, display->width, display->height, false);
+            [display->sc_capture setFrameWidth:capture_size.first frameHeight:capture_size.second];
+            display->sc_capture.pixelFormat = stereo_capture_format(pixel_format);
+            display->sc_capture.hdrEnabled = stereo_on ? NO : (hdr_active ? YES : NO);
           }
 
           return display;
@@ -684,8 +744,9 @@ namespace platf {
 
     if (hwdevice_type == platf::mem_type_e::videotoolbox) {
       const auto pixel_format {videotoolbox_pixel_format(config, false)};
-      [display->av_capture setFrameWidth:config.width frameHeight:config.height];
-      display->av_capture.pixelFormat = pixel_format;
+      const auto capture_size = stereo_capture_size(config.width, config.height, display->width, display->height, false);
+      [display->av_capture setFrameWidth:capture_size.first frameHeight:capture_size.second];
+      display->av_capture.pixelFormat = stereo_capture_format(pixel_format);
     }
 
     return display;

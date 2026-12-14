@@ -38,7 +38,10 @@ list(APPEND SUNSHINE_EXTERNAL_LIBRARIES
         ${IOKIT_LIBRARY}
         ${USER_NOTIFICATIONS_LIBRARY}
         ${SCREEN_CAPTURE_KIT_LIBRARY}
-        ${VIDEO_TOOLBOX_LIBRARY})
+        ${VIDEO_TOOLBOX_LIBRARY}
+        ${METAL_LIBRARY}
+        ${CORE_ML_LIBRARY}
+        ${CORE_IMAGE_LIBRARY})
 
 set(APPLE_PLIST_TEMPLATE "${SUNSHINE_SOURCE_ASSETS_DIR}/macos/build/Info.plist.in")
 set(APPLE_PLIST_FILE "${CMAKE_BINARY_DIR}/Info.plist")
@@ -65,6 +68,8 @@ set(PLATFORM_TARGET_FILES
         "${CMAKE_SOURCE_DIR}/src/platform/macos/sc_capture_loop.h"
         "${CMAKE_SOURCE_DIR}/src/platform/macos/vt_encoder.h"
         "${CMAKE_SOURCE_DIR}/src/platform/macos/vt_encoder.mm"
+        "${CMAKE_SOURCE_DIR}/src/platform/macos/stereo_compose.h"
+        "${CMAKE_SOURCE_DIR}/src/platform/macos/stereo_compose.mm"
         "${tpcircularbuffer_SOURCE_DIR}/TPCircularBuffer.c"
         "${tpcircularbuffer_SOURCE_DIR}/TPCircularBuffer.h"
         ${APPLE_ENTITLEMENTS_FILE}

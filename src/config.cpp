@@ -795,7 +795,8 @@ namespace config {
     },  // display_device
 
     0,  // max_bitrate
-    0  // minimum_fps_target (0 = framerate)
+    0,  // minimum_fps_target (0 = framerate)
+    {}  // stereo, off until a stream opts in
   };
 
   /**
@@ -1798,6 +1799,20 @@ namespace config {
 
     int_f(vars, "max_bitrate", video.max_bitrate);
     double_between_f(vars, "minimum_fps_target", video.minimum_fps_target, {0.0, 1000.0});
+
+    generic_f(vars, "stereo_mode", video.stereo.mode, stereo::mode_from_view);
+    generic_f(vars, "stereo_layout", video.stereo.layout, stereo::layout_from_view);
+    int_between_f(vars, "stereo_depth", video.stereo.depth, {0, 100});
+    int_between_f(vars, "stereo_convergence", video.stereo.convergence, {-100, 100});
+    bool_f(vars, "stereo_swap_eyes", video.stereo.swap_eyes);
+    bool_f(vars, "stereo_invert_depth", video.stereo.invert_depth);
+    {
+      std::string depth_model;
+      string_f(vars, "stereo_depth_model", depth_model);
+      if (!depth_model.empty()) {
+        stereo::depth_model_from_view(depth_model, video.stereo);
+      }
+    }
 
     path_f(vars, "pkey", nvhttp.pkey);
     path_f(vars, "cert", nvhttp.cert);

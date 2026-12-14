@@ -1501,6 +1501,235 @@ consent prompt for directory ACLs, so the Web UI shows setup steps for correctin
     </tr>
 </table>
 
+### Stereoscopic 3D
+
+See [Stereoscopic 3D](stereo_3d.md) for Moonlight custom resolutions, NXTWEAR S 3D mode,
+and where to put a Depth Anything Core ML package. The options below are all
+optional. When `stereo_mode` is disabled or omitted, capture and encode are unchanged.
+
+### stereo_mode
+
+<table>
+    <tr>
+        <td>Description</td>
+        <td colspan="2">
+            Off leaves the stream unchanged. <code>convert</code> builds a left and right eye
+            from the captured desktop. <code>passthrough</code> treats the capture as an existing
+            side-by-side or top-bottom pair and scales it into the client frame.
+        </td>
+    </tr>
+    <tr>
+        <td>Default</td>
+        <td colspan="2">@code{}
+            disabled
+            @endcode</td>
+    </tr>
+    <tr>
+        <td>Example</td>
+        <td colspan="2">@code{}
+            stereo_mode = convert
+            @endcode</td>
+    </tr>
+    <tr>
+        <td rowspan="3">Choices</td>
+        <td>disabled</td>
+        <td>No stereo processing</td>
+    </tr>
+    <tr>
+        <td>convert</td>
+        <td>2D to 3D</td>
+    </tr>
+    <tr>
+        <td>passthrough</td>
+        <td>Source is already a stereo pair</td>
+    </tr>
+</table>
+
+### stereo_layout
+
+<table>
+    <tr>
+        <td>Description</td>
+        <td colspan="2">
+            Preferred packing. The client frame wins when they disagree: 3840x1080 is full
+            side-by-side, 1920x1080 is half side-by-side, and 1920x2160 is full top-and-bottom.
+        </td>
+    </tr>
+    <tr>
+        <td>Default</td>
+        <td colspan="2">@code{}
+            auto
+            @endcode</td>
+    </tr>
+    <tr>
+        <td>Example</td>
+        <td colspan="2">@code{}
+            stereo_layout = full_sbs
+            @endcode</td>
+    </tr>
+    <tr>
+        <td rowspan="5">Choices</td>
+        <td>auto</td>
+        <td>Follow the client frame</td>
+    </tr>
+    <tr>
+        <td>full_sbs</td>
+        <td>Full side-by-side when the client frame is wide enough</td>
+    </tr>
+    <tr>
+        <td>half_sbs</td>
+        <td>Half side-by-side inside a 16:9 frame</td>
+    </tr>
+    <tr>
+        <td>full_tb</td>
+        <td>Full top-and-bottom when the client frame is tall enough</td>
+    </tr>
+    <tr>
+        <td>half_tb</td>
+        <td>Half top-and-bottom inside a 16:9 frame</td>
+    </tr>
+</table>
+
+### stereo_depth
+
+<table>
+    <tr>
+        <td>Description</td>
+        <td colspan="2">
+            Disparity strength from 0 to 100. 0 duplicates the picture. 55 is the
+            comfortable default. 100 is a 6 percent shift.
+        </td>
+    </tr>
+    <tr>
+        <td>Default</td>
+        <td colspan="2">@code{}
+            55
+            @endcode</td>
+    </tr>
+    <tr>
+        <td>Example</td>
+        <td colspan="2">@code{}
+            stereo_depth = 55
+            @endcode</td>
+    </tr>
+</table>
+
+### stereo_convergence
+
+<table>
+    <tr>
+        <td>Description</td>
+        <td colspan="2">
+            Pop-out from -100 to 100. 0 puts mid-depth on the screen. Positive values
+            pull the scene forward.
+        </td>
+    </tr>
+    <tr>
+        <td>Default</td>
+        <td colspan="2">@code{}
+            0
+            @endcode</td>
+    </tr>
+    <tr>
+        <td>Example</td>
+        <td colspan="2">@code{}
+            stereo_convergence = 0
+            @endcode</td>
+    </tr>
+</table>
+
+### stereo_swap_eyes
+
+<table>
+    <tr>
+        <td>Description</td>
+        <td colspan="2">
+            Exchange the left and right eyes.
+        </td>
+    </tr>
+    <tr>
+        <td>Default</td>
+        <td colspan="2">@code{}
+            disabled
+            @endcode</td>
+    </tr>
+    <tr>
+        <td>Example</td>
+        <td colspan="2">@code{}
+            stereo_swap_eyes = disabled
+            @endcode</td>
+    </tr>
+</table>
+
+### stereo_invert_depth
+
+<table>
+    <tr>
+        <td>Description</td>
+        <td colspan="2">
+            Enable only when a depth model uses larger values for nearer surfaces.
+            Depth Anything V2 and V3 use larger values for farther surfaces, so leave
+            this disabled for those packages.
+        </td>
+    </tr>
+    <tr>
+        <td>Default</td>
+        <td colspan="2">@code{}
+            disabled
+            @endcode</td>
+    </tr>
+    <tr>
+        <td>Example</td>
+        <td colspan="2">@code{}
+            stereo_invert_depth = disabled
+            @endcode</td>
+    </tr>
+</table>
+
+### stereo_depth_model
+
+<table>
+    <tr>
+        <td>Description</td>
+        <td colspan="2">
+            <code>luma</code> is the built-in depth. <code>depth-anything-v2</code> and
+            <code>depth-anything-3</code> select a Core ML package on macOS when one is
+            installed. Any other value is a path to an <code>.mlpackage</code> or
+            <code>.mlmodelc</code> with an image input and a depth output.
+            <code>SUNSHINE_DEPTH_MODEL</code> overrides this.
+        </td>
+    </tr>
+    <tr>
+        <td>Default</td>
+        <td colspan="2">@code{}
+            depth-anything-v2
+            @endcode</td>
+    </tr>
+    <tr>
+        <td>Example</td>
+        <td colspan="2">@code{}
+            stereo_depth_model = depth-anything-v2
+            @endcode</td>
+    </tr>
+</table>
+
+An application in <code>apps.json</code> may override these keys with a <code>stereo</code>
+object. Omitted fields keep the global value.
+
+@code{json}
+{
+  "name": "3D Desktop",
+  "stereo": {
+    "mode": "convert",
+    "layout": "auto",
+    "depth": 55,
+    "convergence": 0,
+    "swap-eyes": false,
+    "depth-model": "depth-anything-v2"
+  }
+}
+@endcode
+
 ### max_bitrate
 
 <table>

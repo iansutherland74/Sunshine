@@ -846,11 +846,15 @@ namespace input {
       return std::nullopt;
     }
 
+    float folded_x = val.first;
+    float folded_y = val.second;
+    stereo::fold_eye_coordinate(folded_x, folded_y, size.first, size.second, touch_port.stereo_view);
+
     auto scalarX = touch_port.width / size.first;
     auto scalarY = touch_port.height / size.second;
 
-    float x = std::clamp(val.first, 0.0f, size.first) * scalarX;
-    float y = std::clamp(val.second, 0.0f, size.second) * scalarY;
+    float x = std::clamp(folded_x, 0.0f, size.first) * scalarX;
+    float y = std::clamp(folded_y, 0.0f, size.second) * scalarY;
 
     auto offsetX = touch_port.client_offsetX;
     auto offsetY = touch_port.client_offsetY;
