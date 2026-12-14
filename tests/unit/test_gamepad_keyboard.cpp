@@ -78,7 +78,8 @@ TEST(GamepadKeyboardMathTest, PulseDutyCycleFollowsPressureAtTheConfiguredRate) 
   EXPECT_TRUE(gamepad_keyboard::pulse_is_down(0.25, 20.0, 0.0));
   EXPECT_TRUE(gamepad_keyboard::pulse_is_down(0.25, 20.0, 0.0124));
   EXPECT_FALSE(gamepad_keyboard::pulse_is_down(0.25, 20.0, 0.0125));
-  EXPECT_TRUE(gamepad_keyboard::pulse_is_down(0.25, 20.0, -0.001));
+  EXPECT_FALSE(gamepad_keyboard::pulse_is_down(0.25, 20.0, -0.001));
+  EXPECT_TRUE(gamepad_keyboard::pulse_is_down(0.25, 20.0, -0.05));
 }
 
 TEST(GamepadKeyboardMathTest, TriggerThresholdAndFullScale) {
@@ -229,7 +230,8 @@ TEST(GamepadKeyboardSessionTest, TriggerScrollSpeedFollowsPressureAndClampsLongG
   auto state = state_at_rest();
   state.rt = 255;
   EXPECT_EQ(find_kind(session.update(0, state, 0.0), output_t::kind_e::scroll), nullptr);
-  const auto *wheel = find_kind(session.update(0, state, 0.5), output_t::kind_e::scroll);
+  const auto scrolled = session.update(0, state, 0.5);
+  const auto *wheel = find_kind(scrolled, output_t::kind_e::scroll);
   ASSERT_NE(wheel, nullptr);
   EXPECT_EQ(wheel->dy, 48);
   EXPECT_EQ(wheel->dx, 0);
@@ -244,7 +246,8 @@ TEST(GamepadKeyboardSessionTest, TriggerMouseAxisAddsToThePointer) {
   session_t session {settings};
   auto state = state_at_rest();
   state.lt = 255;
-  const auto *motion = find_kind(session.update(0, state, 0), output_t::kind_e::mouse_move);
+  const auto moved = session.update(0, state, 0);
+  const auto *motion = find_kind(moved, output_t::kind_e::mouse_move);
   ASSERT_NE(motion, nullptr);
   EXPECT_EQ(motion->dx, 0);
   EXPECT_EQ(motion->dy, 10);
