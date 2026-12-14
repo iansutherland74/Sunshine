@@ -61,7 +61,14 @@
       },
       "max_bitrate": 0,
       "max_stream_resolution": "",
-      "minimum_fps_target": 0
+      "minimum_fps_target": 0,
+      "stereo_mode": "disabled",
+      "stereo_layout": "auto",
+      "stereo_depth": 55,
+      "stereo_convergence": 0,
+      "stereo_swap_eyes": "disabled",
+      "stereo_invert_depth": "disabled",
+      "stereo_depth_model": "depth-anything-v2"
     }
   },
   {

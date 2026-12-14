@@ -42,6 +42,11 @@ describe('externally managed audio configuration', () => {
       'install_steam_audio_drivers',
       'stream_audio',
       'external_audio',
+      'stereo_depth',
+      'stereo_convergence',
+      'stereo_swap_eyes',
+      'stereo_invert_depth',
+      'stereo_depth_model',
     ])
     expect(config.external_audio).toBe('disabled')
     expect(wrapper.get('#external_audio').element.checked).toBe(false)
